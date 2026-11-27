@@ -1,0 +1,1226 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>VeriRun 500 — Cazadores de la Verdad</title>
+<style>
+  :root {
+    --bg: #0b1020;
+    --panel: #131b33;
+    --panel-2: #1a2444;
+    --border: rgba(148, 163, 184, 0.22);
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-2: #818cf8;
+    --green: #10b981;
+    --amber: #f59e0b;
+    --red: #ef4444;
+    --purple: #8b5cf6;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%;
+    background: radial-gradient(circle at top, #172554 0%, var(--bg) 65%);
+    color: var(--text);
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .app {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 10px 12px 16px;
+    min-height: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  /* Top Bar */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: rgba(19, 27, 51, 0.92);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 8px 12px;
+    flex-wrap: wrap;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .brand-badge {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #38bdf8, #6366f1);
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    font-size: 16px;
+    color: #0b1020;
+    flex-shrink: 0;
+  }
+  .brand h1 {
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+  .brand small {
+    display: block;
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .hud-stats {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .pill {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+  }
+  .btn-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  button {
+    font-family: inherit;
+    cursor: pointer;
+    border: none;
+    border-radius: 10px;
+    font-weight: 700;
+    transition: transform 0.12s ease, opacity 0.12s ease, background 0.15s ease;
+  }
+  button:active { transform: scale(0.96); }
+  .btn-icon {
+    background: var(--panel-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 6px 10px;
+    font-size: 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .btn-icon:hover { background: #24325c; }
+  .btn-primary {
+    background: linear-gradient(135deg, #38bdf8, #6366f1);
+    color: #081022;
+    padding: 9px 16px;
+    font-size: 13px;
+  }
+  .btn-primary:hover { filter: brightness(1.08); }
+  .btn-secondary {
+    background: #233056;
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 9px 14px;
+    font-size: 13px;
+  }
+
+  /* Claim / Data Card */
+  .claim-card {
+    background: linear-gradient(180deg, rgba(26, 36, 68, 0.96), rgba(17, 24, 48, 0.98));
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    border-radius: 16px;
+    padding: 12px 14px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+  }
+  .claim-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 6px;
+  }
+  .world-tag {
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--accent);
+  }
+  .source-tag {
+    font-size: 11px;
+    font-weight: 700;
+    background: rgba(129, 140, 248, 0.16);
+    border: 1px solid rgba(129, 140, 248, 0.35);
+    color: #c7d2fe;
+    padding: 2px 9px;
+    border-radius: 999px;
+  }
+  .claim-text {
+    font-size: clamp(15px, 2.3vw, 19px);
+    font-weight: 700;
+    line-height: 1.35;
+    color: #ffffff;
+  }
+  .progress-wrap {
+    margin-top: 8px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .progress-bar {
+    flex: 1;
+    height: 7px;
+    background: rgba(148, 163, 184, 0.18);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #38bdf8, #10b981);
+    transition: width 0.1s linear;
+  }
+  .progress-label {
+    font-size: 11px;
+    color: var(--muted);
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  /* Game Stage */
+  .stage-wrap {
+    position: relative;
+    background: #070b17;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    flex: 1;
+    min-height: 330px;
+    max-height: 490px;
+    display: flex;
+    flex-direction: column;
+  }
+  #gameCanvas {
+    width: 100%;
+    height: 100%;
+    min-height: 330px;
+    display: block;
+    touch-action: none;
+  }
+
+  /* Controls Bar */
+  .controls-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .lane-buttons {
+    display: flex;
+    gap: 8px;
+    flex: 1;
+    min-width: 240px;
+  }
+  .lane-btn {
+    flex: 1;
+    padding: 10px 8px;
+    border-radius: 12px;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 800;
+    text-align: center;
+    border: 2px solid transparent;
+    background: var(--panel-2);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+  }
+  .lane-btn.active {
+    border-color: #ffffff;
+    box-shadow: 0 0 14px rgba(56, 189, 248, 0.45);
+    transform: translateY(-1px);
+  }
+  .action-buttons {
+    display: flex;
+    gap: 8px;
+  }
+  .btn-jump {
+    background: #334155;
+    color: #fff;
+    padding: 10px 14px;
+    border-radius: 12px;
+    font-size: 12px;
+    border: 1px solid var(--border);
+  }
+  .btn-dash {
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: #042f2e;
+    padding: 10px 14px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 800;
+  }
+
+  /* Overlays / Modals */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 8, 18, 0.84);
+    backdrop-filter: blur(6px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 50;
+  }
+  .overlay.open { display: flex; }
+  .modal {
+    background: #111930;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    max-width: 680px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 18px 20px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+  }
+  .modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .modal-header h2 {
+    font-size: 18px;
+    font-weight: 800;
+  }
+  .close-btn {
+    background: var(--panel-2);
+    color: var(--text);
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    font-size: 16px;
+  }
+  .feedback-badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 800;
+    margin-bottom: 10px;
+  }
+  .feedback-ok { background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.45); }
+  .feedback-err { background: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.45); }
+  .expl-box {
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    margin: 10px 0 14px;
+    font-size: 14px;
+    line-height: 1.5;
+    color: #e2e8f0;
+  }
+
+  /* World & Level Map */
+  .worlds-tabs {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  .world-tab {
+    background: var(--panel-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 7px 8px;
+    border-radius: 10px;
+    font-size: 11px;
+    text-align: left;
+  }
+  .world-tab.selected {
+    border-color: var(--accent);
+    background: rgba(56, 189, 248, 0.18);
+  }
+  .levels-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(46px, 1fr));
+    gap: 6px;
+    margin-top: 10px;
+  }
+  .lvl-btn {
+    background: var(--panel-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 8px 4px;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .lvl-btn.done {
+    background: rgba(16, 185, 129, 0.2);
+    border-color: rgba(16, 185, 129, 0.55);
+    color: #6ee7b7;
+  }
+  .lvl-btn.current {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.3);
+  }
+  .guide-grid {
+    display: grid;
+    gap: 10px;
+    margin: 10px 0;
+  }
+  .guide-card {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  .guide-card strong { color: var(--accent); }
+  .kbd {
+    display: inline-block;
+    background: #0f172a;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1px 6px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  @media (max-width: 600px) {
+    .app { padding: 8px; gap: 8px; }
+    .topbar { padding: 8px 10px; }
+    .stage-wrap, #gameCanvas { min-height: 270px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">VR</div>
+      <div>
+        <h1>VeriRun 500</h1>
+        <small>Cazadores de la Verdad • 1.º de Secundaria</small>
+      </div>
+    </div>
+    <div class="hud-stats">
+      <span class="pill" id="hudLevel">Nivel 1/500</span>
+      <span class="pill" id="hudScore">⭐ 0</span>
+      <span class="pill" id="hudStreak">🔥 0</span>
+      <span class="pill" id="hudLives">❤️❤️❤️</span>
+    </div>
+    <div class="btn-row">
+      <button class="btn-icon" id="btnMap" type="button">🗺️ 500 Niveles</button>
+      <button class="btn-icon" id="btnGuide" type="button">📘 Guía</button>
+      <button class="btn-icon" id="btnMute" type="button" aria-label="Silenciar">🔊</button>
+    </div>
+  </header>
+
+  <section class="claim-card" aria-live="polite">
+    <div class="claim-meta">
+      <span class="world-tag" id="worldTag">Mundo 1: Realidad vs. Fantasía</span>
+      <span class="source-tag" id="sourceTag">Fuente: Libro de Ciencias</span>
+    </div>
+    <div class="claim-text" id="claimText">Cargando nivel...</div>
+    <div class="progress-wrap">
+      <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+      <span class="progress-label" id="progressLabel">Meta: 100%</span>
+    </div>
+  </section>
+
+  <main class="stage-wrap">
+    <canvas id="gameCanvas"></canvas>
+  </main>
+
+  <footer class="controls-bar">
+    <div class="lane-buttons" id="laneButtons"></div>
+    <div class="action-buttons">
+      <button class="btn-jump" id="btnJump" type="button">⬆️ Saltar</button>
+      <button class="btn-dash" id="btnDash" type="button">⚡ ¡Clasificar Ya!</button>
+    </div>
+  </footer>
+</div>
+
+<!-- Start / Welcome Overlay -->
+<div class="overlay open" id="startOverlay">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>🏃‍♂️ ¡Bienvenido a VeriRun 500!</h2>
+    </div>
+    <p style="font-size:14px; line-height:1.5; color:#cbd5e1; margin-bottom:12px;">
+      Inspirado en la acción de carriles de <strong>Subway Surfers</strong>, aquí corres por la autopista de datos para clasificar <strong>500 afirmaciones únicas</strong> sin repeticiones, desde hechos cotidianos hasta detección avanzada de estafas e inteligencia artificial.
+    </p>
+    <div class="guide-grid">
+      <div class="guide-card">
+        <strong>🎮 Controles:</strong> Usa <span class="kbd">←</span> <span class="kbd">→</span> (o <span class="kbd">A</span> <span class="kbd">D</span>, desliza o toca los botones de carril) para elegir el carril correcto. Usa <span class="kbd">↑</span> / <span class="kbd">Espacio</span> para saltar obstáculos glitch y <span class="kbd">Enter</span> para ir directo al portal.
+      </div>
+      <div class="guide-card">
+        <strong>🎯 Tu misión:</strong> Antes de llegar al portal final de cada nivel, colócate en el carril que clasifica correctamente el dato según su veracidad. ¡Tu racha multiplica los puntos!
+      </div>
+    </div>
+    <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:14px; flex-wrap:wrap;">
+      <button class="btn-secondary" id="btnStartGuide" type="button">📘 Ver Manual del Verificador</button>
+      <button class="btn-primary" id="btnPlayStart" type="button">🚀 ¡Empezar Nivel 1!</button>
+    </div>
+  </div>
+</div>
+
+<!-- Level Result Overlay -->
+<div class="overlay" id="resultOverlay">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="resTitle">Resultado</h2>
+    </div>
+    <span class="feedback-badge" id="resBadge">Verificado</span>
+    <p id="resSummary" style="font-size:14px; color:#cbd5e1;"></p>
+    <div class="expl-box" id="resExplanation"></div>
+    <div style="display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap;">
+      <button class="btn-secondary" id="btnRetryLevel" type="button">🔄 Reintentar</button>
+      <button class="btn-primary" id="btnNextLevel" type="button">Siguiente Nivel →</button>
+    </div>
+  </div>
+</div>
+
+<!-- 500-Level Map Overlay -->
+<div class="overlay" id="mapOverlay">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>🗺️ Mapa de 500 Niveles (10 Mundos)</h2>
+      <button class="close-btn" id="btnCloseMap" type="button">✕</button>
+    </div>
+    <p style="font-size:12px; color:var(--muted); margin-bottom:10px;">
+      Completados: <strong id="mapCompletedCount" style="color:var(--green);">0 / 500</strong> • Selecciona un mundo para explorar o practicar cualquier nivel de menor a mayor complejidad.
+    </p>
+    <div class="worlds-tabs" id="worldTabs"></div>
+    <div id="worldDescBox" style="font-size:12px; color:#cbd5e1; background:var(--panel-2); padding:8px 10px; border-radius:10px; border:1px solid var(--border);"></div>
+    <div class="levels-grid" id="levelsGrid"></div>
+  </div>
+</div>
+
+<!-- Guide Overlay -->
+<div class="overlay" id="guideOverlay">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>📘 Manual del Verificador (1.º de Secundaria)</h2>
+      <button class="close-btn" id="btnCloseGuide" type="button">✕</button>
+    </div>
+    <div class="guide-grid">
+      <div class="guide-card">
+        <strong>¿Por qué importa clasificar datos?</strong><br>
+        En internet conviven hechos científicos, opiniones personales, errores, publicidad engañosa y estafas. Saber distinguirlos te protege de engaños, mejora tus tareas escolares y evita que compartas desinformación.
+      </div>
+      <div class="guide-card">
+        <strong>Las 5 Reglas de Oro:</strong><br>
+        1. <b>Fuente:</b> ¿Quién lo firma? ¿Es un organismo oficial o un mensaje anónimo?<br>
+        2. <b>Evidencia:</b> ¿Muestra datos, estudios o enlaces comprobables?<br>
+        3. <b>Números y Fechas:</b> ¿Los porcentajes y años tienen sentido lógico?<br>
+        4. <b>Contexto:</b> ¿La foto o cifra corresponde realmente a este lugar y año?<br>
+        5. <b>Emoción y Urgencia:</b> Si grita "¡URGENTE!" o promete milagros, ¡sospecha!
+      </div>
+      <div class="guide-card">
+        <strong>Progresión de los 10 Mundos (500 Niveles):</strong><br>
+        Mundos 1–3 (2 carriles): Hechos vs. fantasía, mitos científicos y cifras.<br>
+        Mundos 4–6 (3 carriles): Fuentes confiables, clickbait y hechos vs. opiniones.<br>
+        Mundos 7–10 (3 carriles): Datos fuera de contexto, phishing, deepfakes/IA y fact-checking maestro.
+      </div>
+    </div>
+    <div style="display:flex; justify-content:flex-end; margin-top:12px;">
+      <button class="btn-primary" id="btnCloseGuide2" type="button">Entendido, ¡a jugar!</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const GAME_DATA = {"worlds":[{"id":1,"name":"Mundo 1: Realidad vs. Fantasía","subtitle":"Niveles 1–50 • Hechos básicos y sentido común","lanes":2,"laneLabels":["VERDADERO","FALSO"],"laneColors":["#10b981","#ef4444"],"speed":3.4,"obstacles":2,"tip":"Empieza observando si el dato describe algo físicamente posible o una invención imposible."},{"id":2,"name":"Mundo 2: Ciencia vs. Mitos","subtitle":"Niveles 51–100 • Mitos populares y ciencia escolar","lanes":2,"laneLabels":["VERDADERO","FALSO"],"laneColors":["#10b981","#ef4444"],"speed":3.8,"obstacles":3,"tip":"Muchos mitos suenan convincentes porque se repiten mucho, pero la ciencia los ha desmentido."},{"id":3,"name":"Mundo 3: Cifras y Fechas","subtitle":"Niveles 101–150 • Coherencia numérica y matemática","lanes":2,"laneLabels":["COHERENTE","ERRÓNEO"],"laneColors":["#10b981","#ef4444"],"speed":4.2,"obstacles":3,"tip":"Revisa porcentajes (>100%), fechas imposibles o unidades mal usadas antes de creer un número."},{"id":4,"name":"Mundo 4: ¿Quién lo Dice?","subtitle":"Niveles 151–200 • Fuentes confiables vs. rumores","lanes":3,"laneLabels":["CONFIABLE","SIN FUENTE","FALSO"],"laneColors":["#10b981","#f59e0b","#ef4444"],"speed":4.5,"obstacles":4,"tip":"Un dato sin autor ni evidencia ('me contaron') no está verificado aunque no sea imposible."},{"id":5,"name":"Mundo 5: Trampas de Clickbait","subtitle":"Niveles 201–250 • Titulares exagerados y sensacionalismo","lanes":3,"laneLabels":["INFORMATIVO","CLICKBAIT","FALSO"],"laneColors":["#10b981","#f59e0b","#ef4444"],"speed":4.8,"obstacles":4,"tip":"Desconfía de títulos con '¡NO VAS A CREER!', '100% MILAGROSO' o 'SECRETO OCULTO'."},{"id":6,"name":"Mundo 6: Hecho vs. Opinión","subtitle":"Niveles 251–300 • Diferenciar datos objetivos de gustos","lanes":3,"laneLabels":["HECHO","OPINIÓN","FALSO"],"laneColors":["#10b981","#3b82f6","#ef4444"],"speed":5.1,"obstacles":5,"tip":"Un hecho puede comprobarse con pruebas; una opinión expresa un gusto, creencia o juicio personal."},{"id":7,"name":"Mundo 7: Fuera de Contexto","subtitle":"Niveles 301–350 • Verdades a medias y sesgos","lanes":3,"laneLabels":["VERIFICADO","SESGADO","FALSO"],"laneColors":["#10b981","#f59e0b","#ef4444"],"speed":5.4,"obstacles":5,"tip":"Una foto real de otro año o un dato incompleto puede usarse para engañar fuera de su contexto."},{"id":8,"name":"Mundo 8: Escudo Anti-Estafas","subtitle":"Niveles 351–400 • Phishing, cadenas y fraudes digitales","lanes":3,"laneLabels":["SEGURO","SOSPECHOSO","ESTAFA"],"laneColors":["#10b981","#f59e0b","#ef4444"],"speed":5.7,"obstacles":6,"tip":"Ninguna empresa seria regala premios por reenviar cadenas ni pide contraseñas con urgencia."},{"id":9,"name":"Mundo 9: Radar de IA y Montajes","subtitle":"Niveles 401–450 • Deepfakes, citas inventadas y edición","lanes":3,"laneLabels":["AUTÉNTICO","POSIBLE IA","MANIPULADO"],"laneColors":["#10b981","#8b5cf6","#ef4444"],"speed":6.0,"obstacles":6,"tip":"Verifica manos, sombras, URLs raras y busca si medios reales confirman audios o fotos virales."},{"id":10,"name":"Mundo 10: Maestro Verificador","subtitle":"Niveles 451–500 • Fact-checking avanzado multicriterio","lanes":3,"laneLabels":["VERIFICADO","ENGAÑOSO","FALSO"],"laneColors":["#10b981","#f59e0b","#ef4444"],"speed":6.4,"obstacles":7,"tip":"Combina todo: revisa fuente original, fecha, evidencia, contexto y posibles conflictos de interés."}],"levels":[{"id":1,"world":1,"indexInWorld":1,"claim":"El agua líquida hierve a 100 °C al nivel del mar.","source":"Libro de Ciencias","correctLane":0,"explanation":"Es un hecho físico comprobado en laboratorio."},{"id":2,"world":1,"indexInWorld":2,"claim":"Los pingüinos pueden volar distancias largas como las águilas.","source":"Blog infantil","correctLane":1,"explanation":"Los pingüinos son aves no voladoras adaptadas a nadar."},{"id":3,"world":1,"indexInWorld":3,"claim":"La Tierra tarda aproximadamente 365 días en dar una vuelta al Sol.","source":"Atlas Escolar","correctLane":0,"explanation":"Ese movimiento de traslación define la duración de un año."},{"id":4,"world":1,"indexInWorld":4,"claim":"Si plantas una moneda de metal, crecerá un árbol de billetes.","source":"Cuento popular","correctLane":1,"explanation":"Las monedas no son semillas ni tienen vida biológica."},{"id":5,"world":1,"indexInWorld":5,"claim":"El corazón humano bombea sangre a todo el cuerpo.","source":"Enciclopedia Médica","correctLane":0,"explanation":"El sistema circulatorio depende del bombeo del corazón."},{"id":6,"world":1,"indexInWorld":6,"claim":"La Luna está hecha de queso amarillo gigante.","source":"Leyenda graciosa","correctLane":1,"explanation":"La Luna está formada por roca y polvo mineral."},{"id":7,"world":1,"indexInWorld":7,"claim":"Las plantas verdes realizan la fotosíntesis usando luz solar.","source":"Texto de Biología","correctLane":0,"explanation":"Con luz solar, agua y CO2 producen su alimento y oxígeno."},{"id":8,"world":1,"indexInWorld":8,"claim":"Los peces respiran oxígeno disuelto en el agua mediante branquias.","source":"Guía Marina","correctLane":0,"explanation":"Las branquias extraen el oxígeno del agua."},{"id":9,"world":1,"indexInWorld":9,"claim":"Los seres humanos pueden respirar bajo el agua sin equipo ni tanque.","source":"Mito de caricatura","correctLane":1,"explanation":"Nuestros pulmones no extraen oxígeno del agua líquida."},{"id":10,"world":1,"indexInWorld":10,"claim":"Un triángulo siempre tiene exactamente tres lados.","source":"Geometría Básica","correctLane":0,"explanation":"Por definición geométrica, un triángulo posee 3 lados y 3 ángulos."},{"id":11,"world":1,"indexInWorld":11,"claim":"El Sol sale por el oeste y se oculta por el este cada día.","source":"Nota errónea","correctLane":1,"explanation":"Por la rotación terrestre, el Sol aparenta salir por el este."},{"id":12,"world":1,"indexInWorld":12,"claim":"El hielo es agua en estado sólido.","source":"Manual de Física","correctLane":0,"explanation":"Al enfriarse por debajo de 0 °C, el agua se solidifica en hielo."},{"id":13,"world":1,"indexInWorld":13,"claim":"Los perros tienen cuatro patas y pertenecen a los mamíferos.","source":"Guía Animal","correctLane":0,"explanation":"Es una característica biológica básica de los cánidos."},{"id":14,"world":1,"indexInWorld":14,"claim":"Un año bisiesto tiene 400 días en el calendario.","source":"Calendario falso","correctLane":1,"explanation":"Un año bisiesto tiene 366 días, añadiendo el 29 de febrero."},{"id":15,"world":1,"indexInWorld":15,"claim":"La capital de Francia es París.","source":"Mapa Mundial","correctLane":0,"explanation":"Dato geográfico oficial y verificable."},{"id":16,"world":1,"indexInWorld":16,"claim":"Los árboles caminan de noche cuando nadie los mira.","source":"Relato fantástico","correctLane":1,"explanation":"Las plantas carecen de músculos o locomoción propia."},{"id":17,"world":1,"indexInWorld":17,"claim":"El océano Pacífico es el océano más grande de la Tierra.","source":"Geografía 1.º","correctLane":0,"explanation":"Cubre cerca de un tercio de la superficie terrestre."},{"id":18,"world":1,"indexInWorld":18,"claim":"Un cuadrado tiene cinco esquinas iguales.","source":"Acertijo tramposo","correctLane":1,"explanation":"Un cuadrado tiene 4 lados iguales y 4 vértices."},{"id":19,"world":1,"indexInWorld":19,"claim":"Los mamíferos alimentan a sus crías con leche.","source":"Enciclopedia Natural","correctLane":0,"explanation":"De ahí proviene el nombre 'mamífero'."},{"id":20,"world":1,"indexInWorld":20,"claim":"La gravedad hace que los objetos caigan hacia el centro de la Tierra.","source":"Física Elemental","correctLane":0,"explanation":"La masa terrestre atrae a los objetos hacia abajo."},{"id":21,"world":1,"indexInWorld":21,"claim":"Si miras el espejo a medianoche, viajas al siglo pasado.","source":"Mito urbano","correctLane":1,"explanation":"Los espejos solo reflejan la luz; no permiten viajar en el tiempo."},{"id":22,"world":1,"indexInWorld":22,"claim":"El cuerpo humano adulto tiene 206 huesos aproximadamente.","source":"Anatomía Escolar","correctLane":0,"explanation":"Es el conteo anatómico estándar del esqueleto adulto."},{"id":23,"world":1,"indexInWorld":23,"claim":"Las arañas son insectos de seis patas.","source":"Apunte equivocado","correctLane":1,"explanation":"Las arañas son arácnidos y tienen ocho patas, no seis."},{"id":24,"world":1,"indexInWorld":24,"claim":"El fuego necesita oxígeno para mantener la combustión.","source":"Seguridad Escolar","correctLane":0,"explanation":"Sin oxígeno, el fuego normal se apaga."},{"id":25,"world":1,"indexInWorld":25,"claim":"El desierto del Sahara está cubierto de nieve todo el año.","source":"Folleto falso","correctLane":1,"explanation":"El Sahara es el desierto cálido más grande del mundo."},{"id":26,"world":1,"indexInWorld":26,"claim":"La electricidad puede transportarse mediante cables de cobre.","source":"Tecnología 1.º","correctLane":0,"explanation":"El cobre es un excelente conductor eléctrico."},{"id":27,"world":1,"indexInWorld":27,"claim":"Una semana tiene exactamente ocho días.","source":"Horario inventado","correctLane":1,"explanation":"La semana estándar consta de 7 días."},{"id":28,"world":1,"indexInWorld":28,"claim":"Los volcanes expulsan magma desde el interior terrestre.","source":"Ciencias de la Tierra","correctLane":0,"explanation":"Cuando el magma sale a la superficie se llama lava."},{"id":29,"world":1,"indexInWorld":29,"claim":"Las ballenas son peces que ponen huevos en arrecifes.","source":"Foro anónimo","correctLane":1,"explanation":"Las ballenas son mamíferos marinos y paren crías vivas."},{"id":30,"world":1,"indexInWorld":30,"claim":"El sonido viaja más rápido en el aire que la luz.","source":"Nota confusa","correctLane":1,"explanation":"La luz viaja muchísimo más rápido (~300,000 km/s) que el sonido."},{"id":31,"world":1,"indexInWorld":31,"claim":"El reciclaje ayuda a reducir la cantidad de basura en vertederos.","source":"Educación Ambiental","correctLane":0,"explanation":"Reutilizar materiales disminuye desechos y consumo energético."},{"id":32,"world":1,"indexInWorld":32,"claim":"Los dinosaurios convivieron con los teléfonos inteligentes.","source":"Meme histórico","correctLane":1,"explanation":"Los dinosaurios no aviares se extinguieron hace ~66 millones de años."},{"id":33,"world":1,"indexInWorld":33,"claim":"El termómetro mide la temperatura de un objeto o ambiente.","source":"Laboratorio 1.º","correctLane":0,"explanation":"Es el instrumento diseñado específicamente para medir temperatura."},{"id":34,"world":1,"indexInWorld":34,"claim":"La brújula apunta hacia el norte magnético terrestre.","source":"Manual Scout","correctLane":0,"explanation":"Su aguja imantada se alinea con el campo magnético de la Tierra."},{"id":35,"world":1,"indexInWorld":35,"claim":"Comer semillas de sandía hace que crezca una sandía en el estómago.","source":"Broma infantil","correctLane":1,"explanation":"El ácido del estómago digiere las semillas y no hay luz solar allí."},{"id":36,"world":1,"indexInWorld":36,"claim":"El oxígeno es indispensable para la respiración celular humana.","source":"Biología Básica","correctLane":0,"explanation":"Nuestras células requieren oxígeno para producir energía."},{"id":37,"world":1,"indexInWorld":37,"claim":"Un kilogramo de hierro pesa más que un kilogramo de plumas.","source":"Trampa clásica","correctLane":1,"explanation":"Ambos pesan exactamente lo mismo: un kilogramo."},{"id":38,"world":1,"indexInWorld":38,"claim":"El arcoíris aparece cuando la luz solar se descompone en gotas de lluvia.","source":"Óptica Escolar","correctLane":0,"explanation":"La refracción y reflexión separan los colores de la luz blanca."},{"id":39,"world":1,"indexInWorld":39,"claim":"Los gatos pueden hablar español si toman leche tibia.","source":"Cuento inventado","correctLane":1,"explanation":"Los gatos no tienen aparato fonador para articular lenguaje humano."},{"id":40,"world":1,"indexInWorld":40,"claim":"La Antártida es el continente más frío del planeta.","source":"Atlas Geográfico","correctLane":0,"explanation":"Registra las temperaturas más bajas de la Tierra."},{"id":41,"world":1,"indexInWorld":41,"claim":"El papel se fabrica tradicionalmente a partir de fibra vegetal o madera.","source":"Industria Básica","correctLane":0,"explanation":"La celulosa de los árboles y papel reciclado forman la pulpa."},{"id":42,"world":1,"indexInWorld":42,"claim":"Si apagas tu teléfono, desaparece internet para todo el mundo.","source":"Chiste digital","correctLane":1,"explanation":"Internet es una red mundial distribuida de millones de servidores."},{"id":43,"world":1,"indexInWorld":43,"claim":"Los imanes atraen objetos hechos de hierro y acero.","source":"Física Práctica","correctLane":0,"explanation":"Los materiales ferromagnéticos responden al campo magnético."},{"id":44,"world":1,"indexInWorld":44,"claim":"El río Amazonas está ubicado en América del Sur.","source":"Geografía Mundial","correctLane":0,"explanation":"Atraviesa Perú, Colombia y Brasil principalmente."},{"id":45,"world":1,"indexInWorld":45,"claim":"Un minuto dura 100 segundos exactos.","source":"Reloj erróneo","correctLane":1,"explanation":"El sistema sexagesimal asigna 60 segundos a cada minuto."},{"id":46,"world":1,"indexInWorld":46,"claim":"Lavarse las manos con agua y jabón elimina muchos gérmenes.","source":"Salud Pública","correctLane":0,"explanation":"El jabón rompe las membranas de bacterias y virus."},{"id":47,"world":1,"indexInWorld":47,"claim":"Las nubes están hechas de algodón dulce comestible.","source":"Fábula infantil","correctLane":1,"explanation":"Están formadas por diminutas gotas de agua o cristales de hielo."},{"id":48,"world":1,"indexInWorld":48,"claim":"El alfabeto español incluye la letra Ñ.","source":"Lengua Española","correctLane":0,"explanation":"La Ñ es una letra propia y oficial del abecedario español."},{"id":49,"world":1,"indexInWorld":49,"claim":"Los elefantes nacen del tamaño de una hormiga.","source":"Dato absurdo","correctLane":1,"explanation":"Una cría de elefante pesa alrededor de 90 a 120 kg al nacer."},{"id":50,"world":1,"indexInWorld":50,"claim":"Dormir suficientes horas ayuda a mejorar la memoria y atención.","source":"Guía de Salud","correctLane":0,"explanation":"Durante el sueño el cerebro consolida aprendizajes del día."},{"id":51,"world":2,"indexInWorld":1,"claim":"Los murciélagos son completamente ciegos y no ven nada.","source":"Mito popular","correctLane":1,"explanation":"Los murciélagos sí ven; además usan ecolocalización."},{"id":52,"world":2,"indexInWorld":2,"claim":"Solo usamos el 10 % de nuestro cerebro durante el día.","source":"Película antigua","correctLane":1,"explanation":"Las neuroimágenes muestran actividad en casi todo el cerebro."},{"id":53,"world":2,"indexInWorld":3,"claim":"El monte Everest es la montaña más alta sobre el nivel del mar.","source":"Geografía 1.º","correctLane":0,"explanation":"Su cima alcanza los 8,848 metros sobre el nivel del mar."},{"id":54,"world":2,"indexInWorld":4,"claim":"Los toros se enfurecen específicamente por el color rojo.","source":"Creencia común","correctLane":1,"explanation":"Los toros tienen visión dicromática; reaccionan al movimiento."},{"id":55,"world":2,"indexInWorld":5,"claim":"Las huellas dactilares de cada persona son únicas.","source":"Ciencia Forense","correctLane":0,"explanation":"Incluso los gemelos idénticos tienen huellas distintas."},{"id":56,"world":2,"indexInWorld":6,"claim":"Un rayo nunca cae dos veces en el mismo lugar.","source":"Dicho popular","correctLane":1,"explanation":"Los rascacielos y pararrayos reciben múltiples rayos cada año."},{"id":57,"world":2,"indexInWorld":7,"claim":"El vidrio de las ventanas antiguas fluye como un líquido lento.","source":"Mito escolar","correctLane":1,"explanation":"El vidrio antiguo es irregular por su método de fabricación antiguo."},{"id":58,"world":2,"indexInWorld":8,"claim":"El sonido no puede propagarse en el vacío del espacio exterior.","source":"Física Espacial","correctLane":0,"explanation":"El sonido necesita un medio material como aire o agua para viajar."},{"id":59,"world":2,"indexInWorld":9,"claim":"Los camaleones cambian de color solo para camuflarse.","source":"Curiosidad viral","correctLane":1,"explanation":"También cambian por temperatura, luz y estado de ánimo."},{"id":60,"world":2,"indexInWorld":10,"claim":"Las abejas son esenciales para polinizar muchas plantas alimenticias.","source":"Ecología Escolar","correctLane":0,"explanation":"Sin polinizadores disminuiría drásticamente la producción agrícola."},{"id":61,"world":2,"indexInWorld":11,"claim":"Tragar un chicle hace que tarde siete años en digerirse.","source":"Leyenda infantil","correctLane":1,"explanation":"No se digiere, pero el cuerpo lo expulsa en pocos días."},{"id":62,"world":2,"indexInWorld":12,"claim":"El cuerpo humano contiene bacterias beneficiosas en el intestino.","source":"Biología Humana","correctLane":0,"explanation":"La microbiota intestinal ayuda a digerir alimentos y proteger defensas."},{"id":63,"world":2,"indexInWorld":13,"claim":"Las avestruces entierran la cabeza en la arena cuando tienen miedo.","source":"Caricatura clásica","correctLane":1,"explanation":"En realidad bajan la cabeza para girar sus huevos o vigilar."},{"id":64,"world":2,"indexInWorld":14,"claim":"Mercurio es el planeta más cercano al Sol, pero Venus es más caliente.","source":"Astronomía","correctLane":0,"explanation":"La densa atmósfera de CO2 de Venus genera un enorme efecto invernadero."},{"id":65,"world":2,"indexInWorld":15,"claim":"Afeitarse el vello hace que vuelva a crecer más grueso y oscuro.","source":"Consejo popular","correctLane":1,"explanation":"Solo se corta en punta plana, dando sensación de mayor grosor."},{"id":66,"world":2,"indexInWorld":16,"claim":"Las estrellas titilan vistas desde la Tierra por la atmósfera.","source":"Observatorio","correctLane":0,"explanation":"La turbulencia atmosférica desvía ligeramente la luz estelar."},{"id":67,"world":2,"indexInWorld":17,"claim":"La Gran Muralla China es la única obra humana visible desde la Luna.","source":"Mito turístico","correctLane":1,"explanation":"Desde la Luna no se distinguen carreteras ni murallas a simple vista."},{"id":68,"world":2,"indexInWorld":18,"claim":"Los tiburones tienen esqueleto hecho de cartílago en lugar de hueso.","source":"Biología Marina","correctLane":0,"explanation":"Son peces cartilaginosos, igual que las mantarrayas."},{"id":69,"world":2,"indexInWorld":19,"claim":"Los humanos tenemos exactamente cinco sentidos y ninguno más.","source":"Simplificación","correctLane":1,"explanation":"También poseemos propiocepción, equilibrio y percepción térmica."},{"id":70,"world":2,"indexInWorld":20,"claim":"El hierro se oxida cuando reacciona con oxígeno y humedad.","source":"Química 1.º","correctLane":0,"explanation":"La oxidación forma óxido de hierro sobre la superficie metálica."},{"id":71,"world":2,"indexInWorld":21,"claim":"Los peces dorados solo tienen tres segundos de memoria.","source":"Dicho viral","correctLane":1,"explanation":"Estudios muestran que recuerdan rutinas durante semanas o meses."},{"id":72,"world":2,"indexInWorld":22,"claim":"El ADN contiene las instrucciones genéticas de los seres vivos.","source":"Genética Básica","correctLane":0,"explanation":"Cada célula utiliza el ADN para sintetizar proteínas."},{"id":73,"world":2,"indexInWorld":23,"claim":"Comer azúcar vuelve hiperactivos de inmediato a todos los niños.","source":"Creencia familiar","correctLane":1,"explanation":"Estudios controlados no hallaron vínculo directo con hiperactividad."},{"id":74,"world":2,"indexInWorld":24,"claim":"El diamante y el grafito están formados por átomos de carbono.","source":"Química Escolar","correctLane":0,"explanation":"Su distinta estructura cristalina cambia totalmente su dureza."},{"id":75,"world":2,"indexInWorld":25,"claim":"Si tocas un polluelo, su madre lo abandonará por tu olor.","source":"Mito de campo","correctLane":1,"explanation":"La mayoría de las aves tiene poco sentido del olfato y no abandona crías."},{"id":76,"world":2,"indexInWorld":26,"claim":"El agua cubre aproximadamente el 71 % de la superficie terrestre.","source":"Ciencias Naturales","correctLane":0,"explanation":"La mayor parte se concentra en océanos y mares."},{"id":77,"world":2,"indexInWorld":27,"claim":"Los vikingos llevaban cascos con cuernos en las batallas.","source":"Ópera y cine","correctLane":1,"explanation":"No hay evidencia arqueológica de cascos vikingos con cuernos."},{"id":78,"world":2,"indexInWorld":28,"claim":"Las plantas carnívoras obtienen nutrientes extra atrapando insectos.","source":"Botánica","correctLane":0,"explanation":"Viven en suelos pobres en nitrógeno y lo compensan así."},{"id":79,"world":2,"indexInWorld":29,"claim":"Despertar a un sonámbulo le provoca un infarto inmediato.","source":"Mito médico","correctLane":1,"explanation":"Puede confundirse o asustarse, pero no causa infartos por sí mismo."},{"id":80,"world":2,"indexInWorld":30,"claim":"El corazón de una ballena azul es tan grande como un auto pequeño.","source":"Museo Natural","correctLane":0,"explanation":"Pesa alrededor de 180 kilogramos para bombear sangre gigante."},{"id":81,"world":2,"indexInWorld":31,"claim":"Napoleón Bonaparte era extremadamente bajo para su época.","source":"Propaganda vieja","correctLane":1,"explanation":"Medía unos 1.68 m, estatura normal para un francés de 1800."},{"id":82,"world":2,"indexInWorld":32,"claim":"Los antibióticos matan bacterias, pero no sirven contra virus como la gripe.","source":"Organización Salud","correctLane":0,"explanation":"Usarlos contra virus no cura y crea resistencia bacteriana."},{"id":83,"world":2,"indexInWorld":33,"claim":"El agua gira en sentido contrario en los desagües según el hemisferio.","source":"Mito físico","correctLane":1,"explanation":"El efecto Coriolis es demasiado débil en un lavamanos pequeño."},{"id":84,"world":2,"indexInWorld":34,"claim":"La luz del Sol tarda unos 8 minutos en llegar a la Tierra.","source":"Astrofísica","correctLane":0,"explanation":"Viaja unos 150 millones de kilómetros a 300,000 km/s."},{"id":85,"world":2,"indexInWorld":35,"claim":"Los perros sudan principalmente por la lengua al jadear.","source":"Curiosidad errónea","correctLane":1,"explanation":"Jadean para enfriarse por evaporación; sudan por las almohadillas."},{"id":86,"world":2,"indexInWorld":36,"claim":"El plástico puede tardar cientos de años en degradarse en el mar.","source":"Ecología","correctLane":0,"explanation":"Se fragmenta en microplásticos dañinos para la fauna marina."},{"id":87,"world":2,"indexInWorld":37,"claim":"Einstein reprobó todas las materias de matemáticas en la escuela.","source":"Anécdota falsa","correctLane":1,"explanation":"Siempre destacó en matemáticas y física desde joven."},{"id":88,"world":2,"indexInWorld":38,"claim":"La miel natural bien sellada casi nunca se echa a perder.","source":"Química de Alimentos","correctLane":0,"explanation":"Su baja humedad y acidez impiden el crecimiento bacteriano."},{"id":89,"world":2,"indexInWorld":39,"claim":"Los humanos evolucionaron directamente de los chimpancés actuales.","source":"Malentendido","correctLane":1,"explanation":"Compartimos un ancestro común antiguo, no descendemos de ellos."},{"id":90,"world":2,"indexInWorld":40,"claim":"El nitrógeno es el gas más abundante en la atmósfera terrestre.","source":"Meteorología","correctLane":0,"explanation":"Forma cerca del 78 % del aire que respiramos."},{"id":91,"world":2,"indexInWorld":41,"claim":"Crujirse los nudillos causa artritis segura en la vejez.","source":"Mito cotidiano","correctLane":1,"explanation":"El sonido viene de burbujas de gas en el líquido articular."},{"id":92,"world":2,"indexInWorld":42,"claim":"Los pulpos tienen tres corazones y sangre de color azul.","source":"Zoología Marina","correctLane":0,"explanation":"Usan hemocianina con cobre en lugar de hemoglobina con hierro."},{"id":93,"world":2,"indexInWorld":43,"claim":"Las bananas crecen en árboles altos de tronco leñoso.","source":"Dato confuso","correctLane":1,"explanation":"El banano es una planta herbácea gigante, no un árbol."},{"id":94,"world":2,"indexInWorld":44,"claim":"La vacuna entrena al sistema inmune para reconocer patógenos.","source":"Inmunología","correctLane":0,"explanation":"Prepara anticuerpos sin provocar la enfermedad grave."},{"id":95,"world":2,"indexInWorld":45,"claim":"Leer con poca luz daña permanentemente la vista para siempre.","source":"Consejo exagerado","correctLane":1,"explanation":"Causa fatiga visual temporal, pero no daño estructural permanente."},{"id":96,"world":2,"indexInWorld":46,"claim":"Las placas tectónicas se mueven lentamente generando sismos y montañas.","source":"Geología","correctLane":0,"explanation":"Se desplazan pocos centímetros al año sobre el manto."},{"id":97,"world":2,"indexInWorld":47,"claim":"El tomate es botánicamente una fruta aunque se use en ensaladas.","source":"Botánica 1.º","correctLane":0,"explanation":"Se desarrolla a partir de la flor y contiene semillas."},{"id":98,"world":2,"indexInWorld":48,"claim":"La sangre dentro de las venas es azul hasta que toca el aire.","source":"Mito escolar","correctLane":1,"explanation":"La sangre siempre es roja; la piel filtra la luz y la hace ver azulada."},{"id":99,"world":2,"indexInWorld":49,"claim":"Los koalas duermen hasta 18 o 20 horas diarias.","source":"Fauna Australiana","correctLane":0,"explanation":"Su dieta de eucalipto aporta poca energía y requiere mucho descanso."},{"id":100,"world":2,"indexInWorld":50,"claim":"Un meteorito ardiendo siempre cae caliente al tocar el suelo.","source":"Creencia de cine","correctLane":1,"explanation":"Al frenarse en la atmósfera, muchos meteoritos llegan fríos por dentro."},{"id":101,"world":3,"indexInWorld":1,"claim":"El 120 % de los estudiantes de un salón aprobó el examen.","source":"Gráfico escolar","correctLane":1,"explanation":"Un porcentaje de un grupo completo no puede superar el 100 %."},{"id":102,"world":3,"indexInWorld":2,"claim":"Si un libro cuesta $20 y tiene 50 % de descuento, pagarás $10.","source":"Tienda Matemática","correctLane":0,"explanation":"El 50 % equivale exactamente a la mitad del precio."},{"id":103,"world":3,"indexInWorld":3,"claim":"Cristóbal Colón llegó a América en el año 1992.","source":"Resumen erróneo","correctLane":1,"explanation":"El primer viaje ocurrió en 1492, cinco siglos antes."},{"id":104,"world":3,"indexInWorld":4,"claim":"Un día completo tiene exactamente 1,440 minutos.","source":"Cálculo de Tiempo","correctLane":0,"explanation":"24 horas multiplicadas por 60 minutos equivalen a 1,440."},{"id":105,"world":3,"indexInWorld":5,"claim":"En una encuesta de 10 alumnos, 7.5 dijeron preferir el fútbol.","source":"Tabla dudosa","correctLane":1,"explanation":"El número de personas encuestadas debe ser un entero, no 7.5."},{"id":106,"world":3,"indexInWorld":6,"claim":"El 25 % de 200 es igual a 50.","source":"Ejercicio de Clase","correctLane":0,"explanation":"Un cuarto de 200 corresponde exactamente a 50."},{"id":107,"world":3,"indexInWorld":7,"claim":"La temperatura corporal normal humana ronda los 36.5 °C a 37 °C.","source":"Manual Clínico","correctLane":0,"explanation":"Es el rango térmico fisiológico estándar en humanos."},{"id":108,"world":3,"indexInWorld":8,"claim":"Mi bicicleta alcanzó 950 km/h pedaleando en el parque.","source":"Post exagerado","correctLane":1,"explanation":"Esa velocidad supera a un avión comercial; es físicamente absurda."},{"id":109,"world":3,"indexInWorld":9,"claim":"El siglo XXI comenzó el 1 de enero del año 2001.","source":"Historia Universal","correctLane":0,"explanation":"Cada siglo va del año 01 al 00 siguiente (2001–2100)."},{"id":110,"world":3,"indexInWorld":10,"claim":"Un triángulo tiene ángulos internos que suman 360 grados.","source":"Fórmula errónea","correctLane":1,"explanation":"En geometría plana, los ángulos de un triángulo suman 180 grados."},{"id":111,"world":3,"indexInWorld":11,"claim":"Si corres 3 km cada día durante una semana, recorres 21 km.","source":"Diario Deportivo","correctLane":0,"explanation":"3 km por 7 días da exactamente 21 km."},{"id":112,"world":3,"indexInWorld":12,"claim":"La población mundial actual supera los 800,000 millones de personas.","source":"Censo falso","correctLane":1,"explanation":"La población mundial ronda los 8,000 millones, no 800,000 millones."},{"id":113,"world":3,"indexInWorld":13,"claim":"Tres cuartos (3/4) equivale al 75 %.","source":"Matemática 1.º","correctLane":0,"explanation":"0.75 multiplicado por 100 es 75 %."},{"id":114,"world":3,"indexInWorld":14,"claim":"El agua se congela a 100 °C bajo presión normal.","source":"Ficha invertida","correctLane":1,"explanation":"A 100 °C hierve; se congela a 0 °C."},{"id":115,"world":3,"indexInWorld":15,"claim":"Un rectángulo de 5 cm por 4 cm tiene un área de 20 cm².","source":"Geometría","correctLane":0,"explanation":"Base por altura: 5 × 4 = 20 cm²."},{"id":116,"world":3,"indexInWorld":16,"claim":"La Segunda Guerra Mundial terminó en 1945.","source":"Línea de Tiempo","correctLane":0,"explanation":"Dato histórico verificado (septiembre de 1945)."},{"id":117,"world":3,"indexInWorld":17,"claim":"Este celular tiene 1000 % más batería infinita que nunca se descarga.","source":"Anuncio engañoso","correctLane":1,"explanation":"Ninguna batería tiene energía infinita; es publicidad falsa."},{"id":118,"world":3,"indexInWorld":18,"claim":"Un lustro equivale a un período de 5 años.","source":"Diccionario","correctLane":0,"explanation":"Y una década equivale a 10 años."},{"id":119,"world":3,"indexInWorld":19,"claim":"En febrero de 2025 hubo 31 días completos.","source":"Calendario erróneo","correctLane":1,"explanation":"Febrero tiene 28 días (o 29 en bisiesto), nunca 31."},{"id":120,"world":3,"indexInWorld":20,"claim":"Si divides 100 entre 4 partes iguales, cada parte vale 25.","source":"Aritmética","correctLane":0,"explanation":"Operación exacta y verificable."},{"id":121,"world":3,"indexInWorld":21,"claim":"El 0.5 de una pizza es menor que el 20 % de la misma pizza.","source":"Comparación errónea","correctLane":1,"explanation":"0.5 es 50 %, que es mayor que 20 %."},{"id":122,"world":3,"indexInWorld":22,"claim":"La velocidad de la luz en el vacío es cercana a 300,000 km/s.","source":"Física","correctLane":0,"explanation":"Exactamente 299,792.458 km/s."},{"id":123,"world":3,"indexInWorld":23,"claim":"Mi bisabuelo nació en 1980 y ya tiene 150 años de edad.","source":"Biografía falsa","correctLane":1,"explanation":"De 1980 a 2026 solo habrían pasado 46 años."},{"id":124,"world":3,"indexInWorld":24,"claim":"Un ángulo recto mide exactamente 90 grados.","source":"Geometría Escolar","correctLane":0,"explanation":"Es la definición estándar de ángulo recto."},{"id":125,"world":3,"indexInWorld":25,"claim":"Dos tercios de una clase de 30 alumnos son 20 alumnos.","source":"Problema Matemático","correctLane":0,"explanation":"(30 ÷ 3) × 2 = 20 estudiantes."},{"id":126,"world":3,"indexInWorld":26,"claim":"Este producto reduce tu peso en 40 kilos en solo 2 horas.","source":"Anuncio milagro","correctLane":1,"explanation":"Perder 40 kg en dos horas es biológicamente imposible."},{"id":127,"world":3,"indexInWorld":27,"claim":"Un kilómetro contiene exactamente 1,000 metros.","source":"Sistema Métrico","correctLane":0,"explanation":"El prefijo 'kilo' significa mil."},{"id":128,"world":3,"indexInWorld":28,"claim":"El número Pi (π) vale exactamente 3.00 sin decimales.","source":"Apunte incompleto","correctLane":1,"explanation":"Pi es irracional y comienza en 3.14159..."},{"id":129,"world":3,"indexInWorld":29,"claim":"Si un tren sale a las 14:00 y viaja 2.5 horas, llega a las 16:30.","source":"Horario Ferroviario","correctLane":0,"explanation":"14:00 más 2 horas y 30 minutos es 16:30."},{"id":130,"world":3,"indexInWorld":30,"claim":"En 2026 se celebraron los Juegos Olímpicos de 1850.","source":"Nota confusa","correctLane":1,"explanation":"Los Juegos modernos iniciaron en 1896 y no retroceden en el tiempo."},{"id":131,"world":3,"indexInWorld":31,"claim":"Una docena de huevos contiene 12 unidades.","source":"Mercado Local","correctLane":0,"explanation":"Unidad comercial estándar equivalente a 12."},{"id":132,"world":3,"indexInWorld":32,"claim":"El 10 % de 500 es 5.","source":"Cálculo equivocado","correctLane":1,"explanation":"El 10 % de 500 es 50, no 5."},{"id":133,"world":3,"indexInWorld":33,"claim":"Un pentágono regular tiene 5 lados iguales.","source":"Geometría","correctLane":0,"explanation":"El prefijo 'penta' indica cinco."},{"id":134,"world":3,"indexInWorld":34,"claim":"El ser humano promedio mide 18 metros de altura.","source":"Tabla corrupta","correctLane":1,"explanation":"La estatura promedio humana ronda 1.60–1.80 metros."},{"id":135,"world":3,"indexInWorld":35,"claim":"Si ahorras $5 semanales por 10 semanas, juntas $50.","source":"Educación Financiera","correctLane":0,"explanation":"5 × 10 = 50 dólares acumulados."},{"id":136,"world":3,"indexInWorld":36,"claim":"El 80 % de las nubes son negras y el 50 % blancas en la misma gráfica circular.","source":"Gráfico inválido","correctLane":1,"explanation":"80 % + 50 % = 130 %, inválido para un gráfico de torta del 100 %."},{"id":137,"world":3,"indexInWorld":37,"claim":"Un siglo equivale a 100 años.","source":"Historia","correctLane":0,"explanation":"Definición cronológica estándar."},{"id":138,"world":3,"indexInWorld":38,"claim":"La distancia entre la Tierra y el Sol es de 15 kilómetros.","source":"Nota errónea","correctLane":1,"explanation":"Son aproximadamente 150 millones de kilómetros."},{"id":139,"world":3,"indexInWorld":39,"claim":"El número 17 es un número primo.","source":"Teoría de Números","correctLane":0,"explanation":"Solo es divisible entre 1 y 17."},{"id":140,"world":3,"indexInWorld":40,"claim":"Si hoy es lunes, en 7 días volverá a ser jueves.","source":"Calendario malo","correctLane":1,"explanation":"Cada 7 días se repite el mismo día de la semana (lunes)."},{"id":141,"world":3,"indexInWorld":41,"claim":"Un litro equivale a 1,000 mililitros.","source":"Laboratorio","correctLane":0,"explanation":"Conversión métrica exacta de volumen."},{"id":142,"world":3,"indexInWorld":42,"claim":"El 0 % de descuento significa que el artículo es totalmente gratis.","source":"Oferta confusa","correctLane":1,"explanation":"0 % de descuento significa que pagas el 100 % del precio."},{"id":143,"world":3,"indexInWorld":43,"claim":"Una hora tiene 3,600 segundos.","source":"Física","correctLane":0,"explanation":"60 minutos × 60 segundos = 3,600 segundos."},{"id":144,"world":3,"indexInWorld":44,"claim":"El Everest mide 88 metros sobre el nivel del mar.","source":"Error de escala","correctLane":1,"explanation":"Mide 8,848 metros, no 88 metros."},{"id":145,"world":3,"indexInWorld":45,"claim":"El promedio entre 10, 20 y 30 es 20.","source":"Estadística 1.º","correctLane":0,"explanation":"(10 + 20 + 30) ÷ 3 = 20."},{"id":146,"world":3,"indexInWorld":46,"claim":"Una botella de 500 ml contiene más líquido que una de 2 litros.","source":"Etiqueta falsa","correctLane":1,"explanation":"500 ml es 0.5 litros, cuatro veces menos que 2 litros."},{"id":147,"world":3,"indexInWorld":47,"claim":"En un dado cúbico normal, hay 6 caras numeradas del 1 al 6.","source":"Probabilidad","correctLane":0,"explanation":"Es el espacio muestral estándar de un dado de 6 caras."},{"id":148,"world":3,"indexInWorld":48,"claim":"El año 2000 fue hace exactamente 500 años desde 2026.","source":"Resta errónea","correctLane":1,"explanation":"2026 - 2000 = 26 años."},{"id":149,"world":3,"indexInWorld":49,"claim":"Un milenio dura 1,000 años.","source":"Cronología","correctLane":0,"explanation":"Definición exacta de milenio."},{"id":150,"world":3,"indexInWorld":50,"claim":"Si duplicas el número 15 obtienes 45.","source":"Cálculo falso","correctLane":1,"explanation":"El doble de 15 es 30; 45 es el triple."},{"id":151,"world":4,"indexInWorld":1,"claim":"La NASA publica fotos verificadas de Marte tomadas por el rover Perseverance.","source":"nasa.gov","correctLane":0,"explanation":"Es una agencia espacial oficial con registros públicos verificables."},{"id":152,"world":4,"indexInWorld":2,"claim":"Dicen en el pasillo del colegio que mañana cierran todas las escuelas para siempre.","source":"Rumor de pasillo","correctLane":1,"explanation":"No cita ningún comunicado oficial del ministerio ni dirección."},{"id":153,"world":4,"indexInWorld":3,"claim":"Beber cloro limpia la sangre y cura cualquier infección.","source":"Audio anónimo","correctLane":2,"explanation":"Es falso y extremadamente peligroso; el cloro es tóxico."},{"id":154,"world":4,"indexInWorld":4,"claim":"La Organización Mundial de la Salud recomienda vacunar contra el sarampión.","source":"who.int","correctLane":0,"explanation":"Fuente sanitaria internacional respaldada por estudios clínicos."},{"id":155,"world":4,"indexInWorld":5,"claim":"El primo de un amigo asegura haber visto un dragón real en el parque.","source":"Comentario sin pruebas","correctLane":1,"explanation":"Testimonio anecdótico sin evidencia ni registro verificable."},{"id":156,"world":4,"indexInWorld":6,"claim":"La Tierra es plana y los océanos caen por un borde invisible.","source":"Video conspirativo","correctLane":2,"explanation":"Múltiples mediciones, satélites y física prueban que es esférica."},{"id":157,"world":4,"indexInWorld":7,"claim":"Un diccionario de la RAE define el significado oficial de las palabras.","source":"rae.es","correctLane":0,"explanation":"Institución lingüística de referencia para el español."},{"id":158,"world":4,"indexInWorld":8,"claim":"Alguien escribió en un chat que habrá un terremoto exacto el martes a las 3:14.","source":"Captura sin autor","correctLane":1,"explanation":"Los sismos no pueden predecirse con fecha y hora exacta."},{"id":159,"world":4,"indexInWorld":9,"claim":"Los teléfonos 5G transmiten virus biológicos por el aire.","source":"Cadena viral","correctLane":2,"explanation":"Las ondas de radio no transportan ni crean microorganismos."},{"id":160,"world":4,"indexInWorld":10,"claim":"El museo nacional publicó los horarios oficiales de visita en su portal.","source":"Sitio oficial del museo","correctLane":0,"explanation":"Información directa de la entidad organizadora."},{"id":161,"world":4,"indexInWorld":11,"claim":"Un perfil anónimo dice que suspenderán la clase de historia sin avisar.","source":"Cuenta anónima","correctLane":1,"explanation":"Sin confirmación de la escuela, es un rumor no verificado."},{"id":162,"world":4,"indexInWorld":12,"claim":"Mirar directamente un eclipse solar sin filtro protege los ojos.","source":"Consejo falso","correctLane":2,"explanation":"Mirar el Sol sin filtro certificado causa daño retiniano grave."},{"id":163,"world":4,"indexInWorld":13,"claim":"Un artículo científico revisado por pares explica el ciclo del agua.","source":"Revista científica","correctLane":0,"explanation":"La revisión por pares valida métodos y datos antes de publicar."},{"id":164,"world":4,"indexInWorld":14,"claim":"Escuché que regalaron tabletas nuevas en la plaza, pero nadie tiene foto.","source":"Voz a voz","correctLane":1,"explanation":"Falta fuente oficial o evidencia mínima que lo respalde."},{"id":165,"world":4,"indexInWorld":15,"claim":"Cargar el celular en el microondas recarga la batería al 100 % en 10 segundos.","source":"Broma peligrosa","correctLane":2,"explanation":"Las microondas destruyen circuitos e incendian baterías de litio."},{"id":166,"world":4,"indexInWorld":16,"claim":"El servicio meteorológico nacional emite alertas de lluvia con radar.","source":"Portal meteorológico oficial","correctLane":0,"explanation":"Usa datos instrumentales de satélites y estaciones reales."},{"id":167,"world":4,"indexInWorld":17,"claim":"Un tío reenvió un texto que dice 'científicos descubrieron algo enorme' sin decir quiénes.","source":"Mensaje reenviado","correctLane":1,"explanation":"Afirmación vaga sin citar institución, estudio ni autores."},{"id":168,"world":4,"indexInWorld":18,"claim":"Las plantas crecen más rápido si las riegas con aceite de motor.","source":"Post falso","correctLane":2,"explanation":"El aceite contamina el suelo y asfixia las raíces."},{"id":169,"world":4,"indexInWorld":19,"claim":"El libro de texto aprobado muestra la tabla periódica de elementos.","source":"Editorial educativa","correctLane":0,"explanation":"Basado en consenso químico internacional (IUPAC)."},{"id":170,"world":4,"indexInWorld":20,"claim":"Dicen que cierto cantante nació en secreto en nuestra escuela.","source":"Chisme escolar","correctLane":1,"explanation":"No aporta actas, entrevistas ni fuentes biográficas."},{"id":171,"world":4,"indexInWorld":21,"claim":"Dormir con el celular debajo de la almohada convierte el cerebro en imán.","source":"Cadena alarmista","correctLane":2,"explanation":"Los celulares no magnetizan tejidos biológicos humanos."},{"id":172,"world":4,"indexInWorld":22,"claim":"La Cruz Roja publica guías verificadas de primeros auxilios.","source":"Cruz Roja Internacional","correctLane":0,"explanation":"Organismo humanitario reconocido con protocolos médicos."},{"id":173,"world":4,"indexInWorld":23,"claim":"Una nota sin firma asegura que cambiarán las reglas del torneo mañana.","source":"Hoja sin sello","correctLane":1,"explanation":"Carece de firma de organizadores o árbitros oficiales."},{"id":174,"world":4,"indexInWorld":24,"claim":"El azúcar de las frutas desaparece si las congelas.","source":"Dato inventado","correctLane":2,"explanation":"Congelar conserva los nutrientes y azúcares naturales."},{"id":175,"world":4,"indexInWorld":25,"claim":"La biblioteca escolar tiene el reglamento firmado por la dirección.","source":"Tablón oficial","correctLane":0,"explanation":"Documento institucional con autoridad verificable."},{"id":176,"world":4,"indexInWorld":26,"claim":"Un usuario llamado 'InfoX99' afirma que el Sol se apagará este domingo.","source":"Cuenta desconocida","correctLane":1,"explanation":"Fuente anónima sin respaldo astronómico real."},{"id":177,"world":4,"indexInWorld":27,"claim":"Los peces de río mueren si no toman agua embotellada.","source":"Mito absurdo","correctLane":2,"explanation":"Los peces de agua dulce viven adaptados al agua de ríos y lagos."},{"id":178,"world":4,"indexInWorld":28,"claim":"Un informe de la UNESCO analiza la alfabetización mundial.","source":"unesco.org","correctLane":0,"explanation":"Organismo oficial de la ONU con datos estadísticos auditados."},{"id":179,"world":4,"indexInWorld":29,"claim":"Alguien comentó en TikTok que prohibirán las tareas escolares mundialmente.","source":"Comentario viral","correctLane":1,"explanation":"Sin leyes o comunicados educativos, es solo un rumor."},{"id":180,"world":4,"indexInWorld":30,"claim":"Poner pasta dental en una quemadura grave la cura al instante.","source":"Remedio falso","correctLane":2,"explanation":"Retiene calor y puede infectar la piel; se usa agua fresca."},{"id":181,"world":4,"indexInWorld":31,"claim":"El observatorio astronómico anunció la fecha del próximo eclipse lunar.","source":"Observatorio Nacional","correctLane":0,"explanation":"Cálculo orbital preciso publicado por astrónomos."},{"id":182,"world":4,"indexInWorld":32,"claim":"Me contaron que encontraron oro debajo de la cancha del barrio.","source":"Rumor local","correctLane":1,"explanation":"Carece de reportes geológicos o verificación alguna."},{"id":183,"world":4,"indexInWorld":33,"claim":"Las hormigas fabrican miel exactamente igual que las abejas en panales.","source":"Dato falso","correctLane":2,"explanation":"Algunas almacenan néctar en su cuerpo, pero no hacen panales como abejas."},{"id":184,"world":4,"indexInWorld":34,"claim":"El Ministerio de Educación publicó el calendario escolar del año.","source":"Portal ministerial","correctLane":0,"explanation":"Fuente primaria oficial para fechas académicas."},{"id":185,"world":4,"indexInWorld":35,"claim":"Un meme dice que los gatos dominarán la ONU en 2027.","source":"Meme sin fuente","correctLane":1,"explanation":"Contenido humorístico sin base real."},{"id":186,"world":4,"indexInWorld":36,"claim":"El limón con bicarbonato cura el cáncer en tres días.","source":"Cadena falsa de salud","correctLane":2,"explanation":"Falso y peligroso: ningún alimento sustituye tratamientos oncológicos."},{"id":187,"world":4,"indexInWorld":37,"claim":"National Geographic documenta la migración de la mariposa monarca.","source":"National Geographic","correctLane":0,"explanation":"Publicación científica y documental con fotógrafos e investigadores."},{"id":188,"world":4,"indexInWorld":38,"claim":"Un compañero jura que vio un carro volador ayer sin poder describirlo.","source":"Testimonio vago","correctLane":1,"explanation":"No hay evidencia verificable ni testigos independientes."},{"id":189,"world":4,"indexInWorld":39,"claim":"Las vacunas contienen microchips de rastreo satelital.","source":"Teoría conspirativa","correctLane":2,"explanation":"Físicamente imposible por el tamaño de aguja y sin fuente energética."},{"id":190,"world":4,"indexInWorld":40,"claim":"La enciclopedia Británica resume la biografía de Marie Curie.","source":"Britannica","correctLane":0,"explanation":"Fuente enciclopédica editada y verificada por especialistas."},{"id":191,"world":4,"indexInWorld":41,"claim":"Una captura recortada dice 'Suspendido el examen', sin mostrar fecha ni materia.","source":"Captura incompleta","correctLane":1,"explanation":"Sin contexto ni origen oficial, no puede tomarse como válido."},{"id":192,"world":4,"indexInWorld":42,"claim":"El agua oxigenada convierte el plomo en oro puro en casa.","source":"Alquimia falsa","correctLane":2,"explanation":"Transformar elementos requiere reacciones nucleares, no químicos caseros."},{"id":193,"world":4,"indexInWorld":43,"claim":"El hospital local informó su campaña de vacunación gratuita en su web.","source":"Hospital Regional","correctLane":0,"explanation":"Comunicado oficial de una institución sanitaria."},{"id":194,"world":4,"indexInWorld":44,"claim":"Un mensaje anónimo dice 'Cuidado, algo malo pasará hoy en la ciudad'.","source":"Cadena vaga","correctLane":1,"explanation":"Alarma imprecisa sin hechos ni fuentes."},{"id":195,"world":4,"indexInWorld":45,"claim":"Los humanos pueden sobrevivir un mes entero sin beber nada de agua.","source":"Dato falso","correctLane":2,"explanation":"Sin agua, la deshidratación severa es letal en pocos días."},{"id":196,"world":4,"indexInWorld":46,"claim":"La Agencia Espacial Europea publicó datos del telescopio Euclid.","source":"esa.int","correctLane":0,"explanation":"Fuente científica directa de la agencia espacial."},{"id":197,"world":4,"indexInWorld":47,"claim":"Alguien escuchó en el autobús que cambiarán la moneda del país esta noche.","source":"Rumor callejero","correctLane":1,"explanation":"Sin decreto ni anuncio del banco central, no está verificado."},{"id":198,"world":4,"indexInWorld":48,"claim":"Frotar una moneda en el cuello elimina cualquier fiebre en segundos.","source":"Superstición falsa","correctLane":2,"explanation":"No existe mecanismo médico que baje la fiebre así."},{"id":199,"world":4,"indexInWorld":49,"claim":"El instituto de estadísticas publicó la tasa anual de escolarización.","source":"Instituto Nacional de Estadística","correctLane":0,"explanation":"Datos censales oficiales con metodología pública."},{"id":200,"world":4,"indexInWorld":50,"claim":"Una publicación dice 'Dicen que el agua de lluvia ya no moja'.","source":"Broma sin fuente","correctLane":1,"explanation":"Afirmación sin sentido ni fuente seria."},{"id":201,"world":5,"indexInWorld":1,"claim":"¡NO VAS A CREER LO QUE HIZO ESTE PERRO! EL FINAL TE HARÁ LLORAR 😭🔥","source":"Portal viral","correctLane":1,"explanation":"Usa mayúsculas, emociones extremas y oculta información para forzar el clic."},{"id":202,"world":5,"indexInWorld":2,"claim":"El Servicio Geológico informó un sismo de magnitud 4.2 sin daños.","source":"Prensa informativa","correctLane":0,"explanation":"Titular claro, preciso y con datos concretos sin exageración."},{"id":203,"world":5,"indexInWorld":3,"claim":"¡DESCUBRE EL TRUCO SECRETO QUE LOS MÉDICOS ODIAN PARA CRECER 30 CM EN 1 DÍA!","source":"Anuncio spam","correctLane":2,"explanation":"Promete algo biológicamente imposible además de usar lenguaje clickbait."},{"id":204,"world":5,"indexInWorld":4,"claim":"La selección juvenil ganó 2-1 el partido amistoso del sábado.","source":"Diario deportivo","correctLane":0,"explanation":"Resume el hecho directamente sin trampas ni exageraciones."},{"id":205,"world":5,"indexInWorld":5,"claim":"¡EL SECRETO QUE LAS ESCUELAS OCULTAN PARA APROBAR SIN ESTUDIAR NUNCA!","source":"Video clickbait","correctLane":1,"explanation":"Promete una solución mágica y apela a un supuesto secreto oculto."},{"id":206,"world":5,"indexInWorld":6,"claim":"¡ÚLTIMA HORA! EL SOL EXPLOTARÁ MAÑANA POR CULPA DE UN VIDEOJUEGO.","source":"Web sensacionalista","correctLane":2,"explanation":"Afirmación astronómica completamente falsa disfrazada de alarma."},{"id":207,"world":5,"indexInWorld":7,"claim":"Un estudio universitario analiza cómo mejorar la comprensión lectora.","source":"Boletín educativo","correctLane":0,"explanation":"Presenta el tema con tono neutral y fuente identificable."},{"id":208,"world":5,"indexInWorld":8,"claim":"¡LO QUE PASÓ DESPUÉS TE DEJARÁ CON LA BOCA ABIERTA! HAZ CLIC YA 👉","source":"Red social","correctLane":1,"explanation":"Retiene el dato principal para manipular la curiosidad del lector."},{"id":209,"world":5,"indexInWorld":9,"claim":"¡MILAGRO! ESTA PIEDRA DEL PATIO CARGA TU CELULAR PARA SIEMPRE SIN ENCHUFE.","source":"Tienda dudosa","correctLane":2,"explanation":"Publicidad engañosa sobre energía perpetua imposible."},{"id":210,"world":5,"indexInWorld":10,"claim":"La biblioteca municipal inauguró una sala de lectura para adolescentes.","source":"Noticia local","correctLane":0,"explanation":"Informa quién, qué y dónde de forma objetiva."},{"id":211,"world":5,"indexInWorld":11,"claim":"¡ESTÁS LAVANDO MAL LAS MANZANAS TODA TU VIDA! MIRA POR QUÉ 😱","source":"Blog de tendencias","correctLane":1,"explanation":"Exagera un tema cotidiano para generar alarma y clics."},{"id":212,"world":5,"indexInWorld":12,"claim":"¡ALERTA MUNDIAL! BEBER AGUA FRÍA CONGELA EL CORAZÓN AL INSTANTE.","source":"Cadena alarmista","correctLane":2,"explanation":"Falsedad médica envuelta en un tono de emergencia."},{"id":213,"world":5,"indexInWorld":13,"claim":"El informe anual muestra un aumento del 5 % en reciclaje escolar.","source":"Reporte ambiental","correctLane":0,"explanation":"Dato específico con contexto y tono informativo."},{"id":214,"world":5,"indexInWorld":14,"claim":"¡NADIE PUDO RESOLVER ESTE ACERTIJO! SOLO EL 0.001 % DE GENIOS LO LOGRA!","source":"Quiz viral","correctLane":1,"explanation":"Adulación exagerada típica del clickbait para atraer tráfico."},{"id":215,"world":5,"indexInWorld":15,"claim":"¡SE CREA LA PRIMERA MÁQUINA PARA TELETRANSPORTAR PERSONAS EN 3 MINUTOS!","source":"Sitio falso","correctLane":2,"explanation":"La teletransportación humana no existe; es noticia inventada."},{"id":216,"world":5,"indexInWorld":16,"claim":"Investigadores probaron un nuevo filtro solar biodegradable para ríos.","source":"Revista de ciencia","correctLane":0,"explanation":"Describe un avance real de manera sobria."},{"id":217,"world":5,"indexInWorld":17,"claim":"¡ESTE ALIMENTO COMÚN PODRÍA CAMBIAR TU VIDA PARA SIEMPRE! DESCÚBRELO AQUÍ","source":"Sitio de curiosidades","correctLane":1,"explanation":"Titular vago que no nombra el alimento ni el efecto real."},{"id":218,"world":5,"indexInWorld":18,"claim":"¡PROHIBIDO DORMIR DE LADO! CIENTÍFICOS DICEN QUE BORRA LA MEMORIA!","source":"Portal falso","correctLane":2,"explanation":"Inventa una supuesta prohibición científica inexistente."},{"id":219,"world":5,"indexInWorld":19,"claim":"El festival de ciencias estudiantil recibió 45 proyectos este año.","source":"Gaceta escolar","correctLane":0,"explanation":"Informa cifras concretas sin adjetivos sensacionalistas."},{"id":220,"world":5,"indexInWorld":20,"claim":"¡NO COMPRES MÁS CUADERNOS ANTES DE VER ESTE TRUCO BRUTAL!","source":"Video corto","correctLane":1,"explanation":"Urgencia artificial para retener atención antes de mostrar algo trivial."},{"id":221,"world":5,"indexInWorld":21,"claim":"¡UN ASTEROIDE DE DIAMANTE CAYÓ EN EL PATIO DE UNA ESCUELA Y TODOS SON RICOS!","source":"Blog inventado","correctLane":2,"explanation":"Noticia inventada sin respaldo astronómico ni policial."},{"id":222,"world":5,"indexInWorld":22,"claim":"La campaña de lectura repartió 300 libros en bibliotecas rurales.","source":"Nota cultural","correctLane":0,"explanation":"Hecho verificable narrado con claridad."},{"id":223,"world":5,"indexInWorld":23,"claim":"¡EL ERROR GIGANTE QUE COMETES AL DESAYUNAR Y NADIE TE DICE!","source":"Post viral","correctLane":1,"explanation":"Genera culpa o miedo injustificado para ganar visitas."},{"id":224,"world":5,"indexInWorld":24,"claim":"¡DESCUBREN UNICORNIO VIVO EN UNA CUEVA SUBTERRÁNEA DE ARGENTINA!","source":"Tabloide falso","correctLane":2,"explanation":"Criatura mitológica presentada falsamente como hallazgo real."},{"id":225,"world":5,"indexInWorld":25,"claim":"El equipo de robótica clasificó a la final regional tras ganar tres rondas.","source":"Prensa juvenil","correctLane":0,"explanation":"Resumen directo del logro deportivo o académico."},{"id":226,"world":5,"indexInWorld":26,"claim":"¡TE VAS A CAER DE LA SILLA CUANDO VEAS CUÁNTO CUESTA ESTO!","source":"Enlace patrocinado","correctLane":1,"explanation":"Exageración emocional sin entregar ningún dato informativo."},{"id":227,"world":5,"indexInWorld":27,"claim":"¡LA LUNA SE VOLVERÁ VERDE BRILLANTE POR CULPA DE UNA NUBE DE MENTA!","source":"Meme noticioso","correctLane":2,"explanation":"Bulo viral absurdo sobre astronomía."},{"id":228,"world":5,"indexInWorld":28,"claim":"El museo ofrecerá talleres gratuitos de dibujo los sábados de marzo.","source":"Agenda cultural","correctLane":0,"explanation":"Brinda información útil, fechas y condiciones claras."},{"id":229,"world":5,"indexInWorld":29,"claim":"¡TODO LO QUE SABÍAS SOBRE LOS DINOSAURIOS ES MENTIRA! MIRA EL VIDEO","source":"Canal clickbait","correctLane":1,"explanation":"Generalización extrema para provocar indignación o curiosidad."},{"id":230,"world":5,"indexInWorld":30,"claim":"¡NUEVA LEY OBLIGA A TODOS LOS NIÑOS A IR AL COLEGIO LOS DOMINGOS!","source":"Sátira tomada en serio","correctLane":2,"explanation":"Falsedad legal presentada como alarma real."},{"id":231,"world":5,"indexInWorld":31,"claim":"El proyecto de huerto escolar cosechó 15 kilos de tomates este trimestre.","source":"Boletín verde","correctLane":0,"explanation":"Dato concreto, medible y sin sensacionalismo."},{"id":232,"world":5,"indexInWorld":32,"claim":"¡SI TIENES ESTO EN TU MOCHILA ERES MILLONARIO Y NO LO SABES!","source":"Video viral","correctLane":1,"explanation":"Promesa irreal típica de videos caza-clics."},{"id":233,"world":5,"indexInWorld":33,"claim":"¡CIENTÍFICOS CONFIRMAN QUE LOS PECES SABEN LEER LIBROS BAJO EL AGUA!","source":"Web falsa","correctLane":2,"explanation":"Afirmación imposible biológicamente."},{"id":234,"world":5,"indexInWorld":34,"claim":"La alcaldía reparó el alumbrado público de tres avenidas principales.","source":"Comunicado local","correctLane":0,"explanation":"Informa una acción concreta de servicio público."},{"id":235,"world":5,"indexInWorld":35,"claim":"¡EL INCREÍBLE MOTIVO POR EL QUE TODOS BORRAN ESTA APP HOY MISMO!","source":"Titular trampa","correctLane":1,"explanation":"Crea falsa sensación de pánico colectivo para obtener clics."},{"id":236,"world":5,"indexInWorld":36,"claim":"¡ESTA CANCIÓN TE DA SÚPER VELOCIDAD SI LA ESCUCHAS CON AUDÍFONOS!","source":"Bulo juvenil","correctLane":2,"explanation":"El sonido no altera físicamente la capacidad muscular humana."},{"id":237,"world":5,"indexInWorld":37,"claim":"La feria del libro reunió a 12 autores locales durante el fin de semana.","source":"Diario regional","correctLane":0,"explanation":"Crónica breve con cifras verificables."},{"id":238,"world":5,"indexInWorld":38,"claim":"¡10 COSAS QUE HACES MAL AL RESPIRAR! LA NÚMERO 7 TE ASUSTARÁ","source":"Lista viral","correctLane":1,"explanation":"Formato clásico de 'listicle' alarmista para retener clics."},{"id":239,"world":5,"indexInWorld":39,"claim":"¡CIERRAN INTERNET EN TODO EL PLANETA POR MANTENIMIENTO DE 5 AÑOS!","source":"Noticia falsa","correctLane":2,"explanation":"Infraestructura distribuida globalmente que no puede apagarse así."},{"id":240,"world":5,"indexInWorld":40,"claim":"El observatorio registró lluvias por encima del promedio en abril.","source":"Reporte climático","correctLane":0,"explanation":"Dato meteorológico neutral y comparable."},{"id":241,"world":5,"indexInWorld":41,"claim":"¡EL SECRETO OCULTO DE LOS LÁPICES QUE LAS FÁBRICAS NO QUIEREN QUE SEPAS!","source":"Curiosidad clickbait","correctLane":1,"explanation":"Convierte un dato simple de diseño en una falsa conspiración."},{"id":242,"world":5,"indexInWorld":42,"claim":"¡COMER HELADO CONGELADO TE HACE INVISIBLE POR DIEZ MINUTOS!","source":"Bulo absurdo","correctLane":2,"explanation":"Fantasía presentada como truco real."},{"id":243,"world":5,"indexInWorld":43,"claim":"La clínica escolar actualizó los horarios de atención odontológica.","source":"Aviso oficial","correctLane":0,"explanation":"Información clara de servicio sin exageraciones."},{"id":244,"world":5,"indexInWorld":44,"claim":"¡UN EXPERTO REVELA LA VERDAD QUE NADIE SE ATREVE A CONTAR!","source":"Enlace dudoso","correctLane":1,"explanation":"No identifica al experto ni dice cuál es el tema real."},{"id":245,"world":5,"indexInWorld":45,"claim":"¡HALLAN CIUDAD DE ORO DE MARTE CONECTADA POR TÚNEL CON LA TIERRA!","source":"Sitio inventado","correctLane":2,"explanation":"Ficción presentada falsamente como noticia científica."},{"id":246,"world":5,"indexInWorld":46,"claim":"Estudiantes plantaron 80 árboles nativos en la reserva del municipio.","source":"Nota ecológica","correctLane":0,"explanation":"Relata una acción real con cifras concretas."},{"id":247,"world":5,"indexInWorld":47,"claim":"¡NO VUELVAS A TOMAR AGUA SIN VER ESTE VIDEO URGENTE!","source":"Post sensacionalista","correctLane":1,"explanation":"Alarma exagerada sobre un hábito básico saludable."},{"id":248,"world":5,"indexInWorld":48,"claim":"¡APAGAR EL MONITOR BORRA TODOS LOS ARCHIVOS DE GOOGLE EN EL MUNDO!","source":"Mito falso","correctLane":2,"explanation":"Los servidores remotos no dependen de tu pantalla local."},{"id":249,"world":5,"indexInWorld":49,"claim":"El concurso de matemáticas premió a los tres mejores puntajes.","source":"Prensa educativa","correctLane":0,"explanation":"Informa el resultado de forma sobria."},{"id":250,"world":5,"indexInWorld":50,"claim":"¡LA FOTO PROHIBIDA QUE TODO EL MUNDO ESTÁ BUSCANDO HOY!","source":"Enlace clickbait","correctLane":1,"explanation":"Promete algo 'prohibido' sin explicar qué es ni aportar contexto."},{"id":251,"world":6,"indexInWorld":1,"claim":"El río Nilo atraviesa Egipto hacia el mar Mediterráneo.","source":"Geografía","correctLane":0,"explanation":"Es un hecho geográfico verificable en cualquier mapa."},{"id":252,"world":6,"indexInWorld":2,"claim":"El helado de chocolate es muchísimo mejor que el de vainilla.","source":"Conversación","correctLane":1,"explanation":"Depende totalmente del gusto personal; es una opinión."},{"id":253,"world":6,"indexInWorld":3,"claim":"El chocolate se fabrica a partir de piedras volcánicas molidas.","source":"Dato falso","correctLane":2,"explanation":"Se elabora a partir de semillas de cacao, no de rocas."},{"id":254,"world":6,"indexInWorld":4,"claim":"La novela 'Don Quijote' fue escrita por Miguel de Cervantes.","source":"Literatura","correctLane":0,"explanation":"Hecho histórico y literario documentado."},{"id":255,"world":6,"indexInWorld":5,"claim":"La música pop actual es más aburrida que la de hace veinte años.","source":"Reseña personal","correctLane":1,"explanation":"Juicio estético subjetivo sin criterio objetivo único."},{"id":256,"world":6,"indexInWorld":6,"claim":"Cervantes escribió 'Don Quijote' usando una computadora portátil.","source":"Anacronismo falso","correctLane":2,"explanation":"Se publicó en 1605, siglos antes de existir computadoras."},{"id":257,"world":6,"indexInWorld":7,"claim":"El idioma oficial más hablado en Brasil es el portugués.","source":"Atlas Mundial","correctLane":0,"explanation":"Dato lingüístico y oficial verificable."},{"id":258,"world":6,"indexInWorld":8,"claim":"El verano es la mejor estación del año para todo el mundo.","source":"Encuesta informal","correctLane":1,"explanation":"Preferencia subjetiva; muchas personas prefieren otras estaciones."},{"id":259,"world":6,"indexInWorld":9,"claim":"En Brasil el invierno ocurre siempre con nieve en todas las playas.","source":"Nota falsa","correctLane":2,"explanation":"Gran parte de Brasil es tropical y sus playas no tienen nieve."},{"id":260,"world":6,"indexInWorld":10,"claim":"El oxígeno tiene número atómico 8 en la tabla periódica.","source":"Química","correctLane":0,"explanation":"Propiedad científica fija y comprobada."},{"id":261,"world":6,"indexInWorld":11,"claim":"Matemáticas es la materia más difícil e injusta del colegio.","source":"Comentario escolar","correctLane":1,"explanation":"Percepción personal que varía según cada estudiante."},{"id":262,"world":6,"indexInWorld":12,"claim":"La tabla periódica solo tiene 10 elementos químicos en total.","source":"Dato falso","correctLane":2,"explanation":"Actualmente reconoce 118 elementos químicos."},{"id":263,"world":6,"indexInWorld":13,"claim":"Un partido oficial de fútbol dura 90 minutos reglamentarios.","source":"Reglamento FIFA","correctLane":0,"explanation":"Norma deportiva objetiva y verificable."},{"id":264,"world":6,"indexInWorld":14,"claim":"El fútbol es el deporte más emocionante que existe.","source":"Opinión de fan","correctLane":1,"explanation":"Valoración emocional y personal."},{"id":265,"world":6,"indexInWorld":15,"claim":"En el fútbol está permitido agarrar el balón con las manos todo el partido.","source":"Regla falsa","correctLane":2,"explanation":"Solo el portero en su área puede usar las manos en juego."},{"id":266,"world":6,"indexInWorld":16,"claim":"La capital de Japón es Tokio.","source":"Geografía","correctLane":0,"explanation":"Hecho político y geográfico oficial."},{"id":267,"world":6,"indexInWorld":17,"claim":"Tokio parece la ciudad más bonita del planeta.","source":"Blog de viajes","correctLane":1,"explanation":"La belleza es una apreciación subjetiva."},{"id":268,"world":6,"indexInWorld":18,"claim":"Japón está ubicado en América Central.","source":"Mapa erróneo","correctLane":2,"explanation":"Japón es un país insular situado en Asia Oriental."},{"id":269,"world":6,"indexInWorld":19,"claim":"El ser humano necesita dormir para mantener funciones cognitivas.","source":"Biología","correctLane":0,"explanation":"Evidencia médica sólida y comprobada."},{"id":270,"world":6,"indexInWorld":20,"claim":"Dormir la siesta es una pérdida de tiempo innecesaria.","source":"Opinión personal","correctLane":1,"explanation":"Postura personal frente a un hábito."},{"id":271,"world":6,"indexInWorld":21,"claim":"Dormir una hora al mes es suficiente para un adolescente sano.","source":"Consejo falso","correctLane":2,"explanation":"Los adolescentes necesitan entre 8 y 10 horas diarias."},{"id":272,"world":6,"indexInWorld":22,"claim":"La bandera de Venezuela tiene franjas amarilla, azul y roja.","source":"Educación Cívica","correctLane":0,"explanation":"Característica oficial comprobable visualmente."},{"id":273,"world":6,"indexInWorld":23,"claim":"El color azul combina mejor que el verde en cualquier uniforme.","source":"Opinión de diseño","correctLane":1,"explanation":"Criterio estético subjetivo."},{"id":274,"world":6,"indexInWorld":24,"claim":"El color verde se obtiene mezclando rojo puro con negro.","source":"Dato falso","correctLane":2,"explanation":"En pigmentos tradicionales se mezcla azul y amarillo."},{"id":275,"world":6,"indexInWorld":25,"claim":"El telescopio espacial James Webb observa el universo en infrarrojo.","source":"Astronomía","correctLane":0,"explanation":"Especificación técnica real del instrumento."},{"id":276,"world":6,"indexInWorld":26,"claim":"Explorar el espacio es menos interesante que explorar los océanos.","source":"Debate escolar","correctLane":1,"explanation":"Preferencia científica personal."},{"id":277,"world":6,"indexInWorld":27,"claim":"El telescopio James Webb está enterrado bajo el océano Atlántico.","source":"Ubicación falsa","correctLane":2,"explanation":"Orbita en el punto L2 a unos 1.5 millones de km de la Tierra."},{"id":278,"world":6,"indexInWorld":28,"claim":"La guitarra acústica suele tener seis cuerdas en su formato estándar.","source":"Música","correctLane":0,"explanation":"Dato descriptivo comprobable."},{"id":279,"world":6,"indexInWorld":29,"claim":"Tocar guitarra suena mucho mejor que tocar el piano.","source":"Crítica musical","correctLane":1,"explanation":"Preferencia auditiva subjetiva."},{"id":280,"world":6,"indexInWorld":30,"claim":"La guitarra acústica produce sonido gracias a motores eléctricos de gasolina.","source":"Dato falso","correctLane":2,"explanation":"Su caja de resonancia amplifica la vibración de las cuerdas."},{"id":281,"world":6,"indexInWorld":31,"claim":"El mercurio es un metal que permanece líquido a temperatura ambiente.","source":"Química 1.º","correctLane":0,"explanation":"Propiedad física verificada del elemento Hg."},{"id":282,"world":6,"indexInWorld":32,"claim":"Los experimentos de química son más divertidos que los de historia.","source":"Encuesta estudiantil","correctLane":1,"explanation":"Opinión basada en gustos individuales."},{"id":283,"world":6,"indexInWorld":33,"claim":"El mercurio es un gas invisible más liviano que el helio.","source":"Nota falsa","correctLane":2,"explanation":"Es un metal líquido muy denso."},{"id":284,"world":6,"indexInWorld":34,"claim":"La Torre Eiffel está situada en París, Francia.","source":"Historia y Geografía","correctLane":0,"explanation":"Ubicación exacta comprobable."},{"id":285,"world":6,"indexInWorld":35,"claim":"La Torre Eiffel es el monumento más elegante de Europa.","source":"Opinión turística","correctLane":1,"explanation":"Juicio estético personal."},{"id":286,"world":6,"indexInWorld":36,"claim":"La Torre Eiffel fue construida por los romanos en el año 50 a. C.","source":"Dato falso","correctLane":2,"explanation":"Se construyó entre 1887 y 1889 para la Exposición Universal."},{"id":287,"world":6,"indexInWorld":37,"claim":"El agua dulce es esencial para la agricultura y el consumo humano.","source":"Ecología","correctLane":0,"explanation":"Necesidad biológica y económica comprobada."},{"id":288,"world":6,"indexInWorld":38,"claim":"El agua con gas tiene mejor sabor que el agua natural.","source":"Gusto personal","correctLane":1,"explanation":"Preferencia sensorial subjetiva."},{"id":289,"world":6,"indexInWorld":39,"claim":"El agua del mar es dulce y segura para beber sin tratarla.","source":"Dato falso","correctLane":2,"explanation":"Su alta salinidad deshidrata el cuerpo humano."},{"id":290,"world":6,"indexInWorld":40,"claim":"La imprenta de tipos móviles impulsó la difusión de libros en Europa.","source":"Historia","correctLane":0,"explanation":"Hecho histórico documentado desde el siglo XV."},{"id":291,"world":6,"indexInWorld":41,"claim":"Leer libros en papel siempre es más agradable que en pantalla.","source":"Preferencia lectora","correctLane":1,"explanation":"Opinión sobre comodidad personal de lectura."},{"id":292,"world":6,"indexInWorld":42,"claim":"Los libros impresos se inventaron después de las redes sociales.","source":"Cronología falsa","correctLane":2,"explanation":"Los libros impresos existen desde hace siglos; las redes son del siglo XXI."},{"id":293,"world":6,"indexInWorld":43,"claim":"Los delfines usan silbidos para comunicarse entre sí.","source":"Biología Marina","correctLane":0,"explanation":"Conducta estudiada y grabada por biólogos."},{"id":294,"world":6,"indexInWorld":44,"claim":"Los delfines son los animales más simpáticos del océano.","source":"Opinión popular","correctLane":1,"explanation":"Apreciación afectiva humana."},{"id":295,"world":6,"indexInWorld":45,"claim":"Los delfines viven exclusivamente en desiertos secos.","source":"Dato falso","correctLane":2,"explanation":"Son mamíferos acuáticos que viven en mares y algunos ríos."},{"id":296,"world":6,"indexInWorld":46,"claim":"El ajedrez se juega sobre un tablero de 64 casillas.","source":"Reglamento","correctLane":0,"explanation":"Tablero de 8 × 8 = 64 casillas."},{"id":297,"world":6,"indexInWorld":47,"claim":"El ajedrez es un juego demasiado lento para jóvenes.","source":"Opinión","correctLane":1,"explanation":"Percepción subjetiva; existen modalidades rápidas y millones de jóvenes juegan."},{"id":298,"world":6,"indexInWorld":48,"claim":"En el ajedrez cada jugador empieza con 40 reinas.","source":"Regla falsa","correctLane":2,"explanation":"Cada jugador comienza con una sola dama o reina."},{"id":299,"world":6,"indexInWorld":49,"claim":"La fotosíntesis libera oxígeno como subproducto hacia la atmósfera.","source":"Biología","correctLane":0,"explanation":"Proceso bioquímico comprobado en plantas y algas."},{"id":300,"world":6,"indexInWorld":50,"claim":"Tener plantas en casa hace que la sala se vea más acogedora.","source":"Decoración","correctLane":1,"explanation":"Valoración estética personal."},{"id":301,"world":7,"indexInWorld":1,"claim":"Una foto de inundación de 2015 se comparte hoy diciendo que ocurrió esta mañana.","source":"Red social sin fecha","correctLane":1,"explanation":"La foto es real, pero sacada de contexto temporal para alarmar."},{"id":302,"world":7,"indexInWorld":2,"claim":"El informe completo aclara que la prueba piloto solo incluyó 20 voluntarios.","source":"Artículo científico","correctLane":0,"explanation":"Presenta el alcance real y las limitaciones sin ocultar contexto."},{"id":303,"world":7,"indexInWorld":3,"claim":"Las temperaturas bajaron en enero, así que el calentamiento global no existe.","source":"Comentario sesgado","correctLane":1,"explanation":"Confunde clima local de un mes con tendencia climática global de décadas."},{"id":304,"world":7,"indexInWorld":4,"claim":"En 1912 se hundió el transatlántico Titanic en el Atlántico Norte.","source":"Archivo histórico","correctLane":0,"explanation":"Hecho histórico documentado con fecha y lugar exactos."},{"id":305,"world":7,"indexInWorld":5,"claim":"Un titular dice 'Suben accidentes en bicicleta' pero omite que hay el triple de ciclistas.","source":"Titular incompleto","correctLane":1,"explanation":"Oculta el denominador necesario para interpretar bien la estadística."},{"id":306,"world":7,"indexInWorld":6,"claim":"El 100 % de los ganadores de la lotería compró boletos, así que comprar boletos asegura ganar.","source":"Falsa causalidad","correctLane":2,"explanation":"Falacia lógica: ignora a millones que compraron boleto y no ganaron."},{"id":307,"world":7,"indexInWorld":7,"claim":"Un gráfico muestra datos del 2020 al 2026 con eje vertical iniciando en cero.","source":"Reporte estadístico","correctLane":0,"explanation":"Escala transparente que no exagera visualmente las diferencias."},{"id":308,"world":7,"indexInWorld":8,"claim":"Un gráfico recorta el eje Y entre 98 y 100 para hacer ver un cambio mínimo como enorme.","source":"Gráfico engañoso","correctLane":1,"explanation":"Truco visual frecuente para exagerar una variación pequeña."},{"id":309,"world":7,"indexInWorld":9,"claim":"Una cita real de un científico se recorta a la mitad para que parezca decir lo contrario.","source":"Video editado","correctLane":2,"explanation":"Manipulación deliberada del sentido original de la declaración."},{"id":310,"world":7,"indexInWorld":10,"claim":"La encuesta indicó el tamaño de muestra y el margen de error del estudio.","source":"Ficha técnica","correctLane":0,"explanation":"Transparencia metodológica clave para evaluar confiabilidad."},{"id":311,"world":7,"indexInWorld":11,"claim":"Una marca paga a un influencer para elogiar su producto sin avisar que es publicidad.","source":"Post patrocinado oculto","correctLane":1,"explanation":"Conflicto de interés no declarado que sesga la recomendación."},{"id":312,"world":7,"indexInWorld":12,"claim":"Un estudio muestra que en verano suben helados y ahogamientos: los helados causan ahogamientos.","source":"Correlación falsa","correctLane":2,"explanation":"Ambos aumentan por el calor del verano; uno no causa el otro."},{"id":313,"world":7,"indexInWorld":13,"claim":"El artículo enlaza al documento original de la ley para que cualquiera lo lea.","source":"Periodismo de datos","correctLane":0,"explanation":"Permite verificar la fuente primaria directamente."},{"id":314,"world":7,"indexInWorld":14,"claim":"La noticia usa una foto de archivo de otro país sin poner pie de foto aclaratorio.","source":"Nota descuidada","correctLane":1,"explanation":"Induce a pensar que la imagen corresponde al lugar de la noticia."},{"id":315,"world":7,"indexInWorld":15,"claim":"Se difunde una captura falsa de un tuit que el autor jamás publicó.","source":"Montaje de red","correctLane":2,"explanation":"Fabricación directa de evidencia inexistente."},{"id":316,"world":7,"indexInWorld":16,"claim":"El reporte compara las mismas semanas de 2025 y 2026 para evitar sesgo estacional.","source":"Análisis económico","correctLane":0,"explanation":"Comparación metodológicamente justa."},{"id":317,"world":7,"indexInWorld":17,"claim":"Un blog dice '9 de cada 10 prefieren la marca A', pero solo preguntó a empleados de A.","source":"Muestra sesgada","correctLane":1,"explanation":"La muestra no representa al público general."},{"id":318,"world":7,"indexInWorld":18,"claim":"Un titular afirma que una ciudad quedó desierta usando una foto tomada a las 4:00 a. m.","source":"Post manipulado","correctLane":2,"explanation":"Engaño deliberado usando una hora inusual para fingir abandono."},{"id":319,"world":7,"indexInWorld":19,"claim":"La nota aclara que los resultados preliminares aún requieren más pruebas.","source":"Divulgación responsable","correctLane":0,"explanation":"Comunica el grado real de certeza sin exagerar."},{"id":320,"world":7,"indexInWorld":20,"claim":"Un video muestra a un jugador fallando un tiro sin mostrar que metió cinco goles antes.","source":"Recorte sesgado","correctLane":1,"explanation":"Selección parcial de hechos ('cherry-picking') para dar mala imagen."},{"id":321,"world":7,"indexInWorld":21,"claim":"Un cartel cambia la fecha de un evento pasado para vender entradas falsas hoy.","source":"Estafa de evento","correctLane":2,"explanation":"Falsificación deliberada de información temporal."},{"id":322,"world":7,"indexInWorld":22,"claim":"El estudio declara que fue financiado por una universidad pública independiente.","source":"Transparencia académica","correctLane":0,"explanation":"Ayuda a evaluar posibles intereses detrás del trabajo."},{"id":323,"world":7,"indexInWorld":23,"claim":"Una noticia dice 'Miles protestaron' mostrando un ángulo cerrado de 25 personas.","source":"Encuadre engañoso","correctLane":1,"explanation":"El encuadre visual distorsiona la magnitud real del evento."},{"id":324,"world":7,"indexInWorld":24,"claim":"Un medio inventa estadísticas escolares sin haber visitado ninguna escuela.","source":"Falsificación","correctLane":2,"explanation":"Datos completamente fabricados sin trabajo de campo."},{"id":325,"world":7,"indexInWorld":25,"claim":"La ficha nutricional indica porciones por envase y calorías por cada 100 g.","source":"Etiqueta oficial","correctLane":0,"explanation":"Estándar claro para comparar productos con justicia."},{"id":326,"world":7,"indexInWorld":26,"claim":"Un envase dice '0 % azúcar añadido' en grande, pero tiene mucha miel y jarabe.","source":"Marketing confuso","correctLane":1,"explanation":"Verdad técnica usada para ocultar azúcares libres presentes."},{"id":327,"world":7,"indexInWorld":27,"claim":"Una empresa afirma que su agua no tiene químicos, aunque el agua misma es H2O.","source":"Publicidad falsa","correctLane":2,"explanation":"Toda materia está hecha de sustancias químicas."},{"id":328,"world":7,"indexInWorld":28,"claim":"El artículo cita tanto las ventajas como los riesgos documentados de la tecnología.","source":"Análisis equilibrado","correctLane":0,"explanation":"Ofrece una visión completa sin ocultar inconvenientes."},{"id":329,"world":7,"indexInWorld":29,"claim":"Un comentario cita una ley derogada hace 20 años como si siguiera vigente hoy.","source":"Dato desactualizado","correctLane":1,"explanation":"Fue cierto en el pasado, pero hoy está fuera de contexto temporal."},{"id":330,"world":7,"indexInWorld":30,"claim":"Se atribuye una frase famosa a Albert Einstein sin existir en sus escritos.","source":"Cita apócrifa","correctLane":2,"explanation":"Atribución falsa muy común en redes sociales."},{"id":331,"world":7,"indexInWorld":31,"claim":"El museo especifica qué piezas son réplicas y cuáles son originales.","source":"Cédula de museo","correctLane":0,"explanation":"Honestidad curatorial y contexto histórico exacto."},{"id":332,"world":7,"indexInWorld":32,"claim":"Una reseña de 5 estrellas fue escrita por el dueño del restaurante con nombre falso.","source":"Reseña sesgada","correctLane":1,"explanation":"Conflicto de interés oculto que distorsiona la calificación."},{"id":333,"world":7,"indexInWorld":33,"claim":"Un mapa cambia intencionalmente las fronteras para confundir a los estudiantes.","source":"Mapa alterado","correctLane":2,"explanation":"Distorsión geográfica deliberada."},{"id":334,"world":7,"indexInWorld":34,"claim":"El boletín corrige públicamente un error numérico publicado el día anterior.","source":"Fe de erratas","correctLane":0,"explanation":"La corrección transparente refuerza la confiabilidad del medio."},{"id":335,"world":7,"indexInWorld":35,"claim":"Se usa un promedio salarial muy alto inflado por un solo multimillonario en el grupo.","source":"Estadística engañosa","correctLane":1,"explanation":"La media se distorsiona por valores extremos; la mediana sería más fiel."},{"id":336,"world":7,"indexInWorld":36,"claim":"Una página clona el diseño de un diario real con otra dirección web para engañar.","source":"Suplantación","correctLane":2,"explanation":"Falsificación de identidad periodística."},{"id":337,"world":7,"indexInWorld":37,"claim":"La investigación muestra sus datos crudos para que otros científicos los verifiquen.","source":"Ciencia abierta","correctLane":0,"explanation":"La reproducibilidad es pilar del método científico."},{"id":338,"world":7,"indexInWorld":38,"claim":"Un título dice 'El café es mortal' basado en un estudio con dosis 100 veces mayores.","source":"Exageración de estudio","correctLane":1,"explanation":"Omite que la dosis probada no equivale al consumo normal."},{"id":339,"world":7,"indexInWorld":39,"claim":"Un audio dice que prohibieron los parques usando voces de una película.","source":"Audio sacado de ficción","correctLane":2,"explanation":"Mezcla ficción con supuesta noticia real."},{"id":340,"world":7,"indexInWorld":40,"claim":"El resumen escolar distingue claramente entre datos de 2010 y datos de 2026.","source":"Trabajo bien citado","correctLane":0,"explanation":"Ubica cada cifra en su año correspondiente."},{"id":341,"world":7,"indexInWorld":41,"claim":"Un cartel dice '50 % más producto' comparando la bolsa mediana con una mini.","source":"Comparación tramposa","correctLane":1,"explanation":"No compara contra el formato estándar habitual."},{"id":342,"world":7,"indexInWorld":42,"claim":"Un sitio publica una entrevista que nunca ocurrió con un astronauta.","source":"Entrevista inventada","correctLane":2,"explanation":"Contenido totalmente fabricado."},{"id":343,"world":7,"indexInWorld":43,"claim":"El documental incluye entrevistas a testigos directos y documentos de archivo.","source":"Periodismo documental","correctLane":0,"explanation":"Combina múltiples fuentes primarias verificables."},{"id":344,"world":7,"indexInWorld":44,"claim":"Una noticia sobre lluvias de otro continente se publica sin mencionar el país.","source":"Omisión de lugar","correctLane":1,"explanation":"Falta el contexto geográfico básico y genera pánico local."},{"id":345,"world":7,"indexInWorld":45,"claim":"Se edita la fecha de una boleta de notas para mostrar un año distinto.","source":"Documento alterado","correctLane":2,"explanation":"Manipulación directa de un registro."},{"id":346,"world":7,"indexInWorld":46,"claim":"El reporte indica que no hay suficientes datos aún para dar una conclusión final.","source":"Informe honesto","correctLane":0,"explanation":"Reconocer límites evita afirmar falsedades."},{"id":347,"world":7,"indexInWorld":47,"claim":"Un canal muestra solo los 3 mensajes negativos entre 500 comentarios positivos.","source":"Selección sesgada","correctLane":1,"explanation":"Presenta una minoría extrema como si fuera la opinión general."},{"id":348,"world":7,"indexInWorld":48,"claim":"Una web vende 'aire puro de Marte en frasco' certificado oficialmente.","source":"Producto falso","correctLane":2,"explanation":"No existen misiones comerciales trayendo aire de Marte."},{"id":349,"world":7,"indexInWorld":49,"claim":"La gráfica incluye fuente, año y unidad de medida en ambos ejes.","source":"Gráfico completo","correctLane":0,"explanation":"Cumple los criterios básicos de visualización honesta."},{"id":350,"world":7,"indexInWorld":50,"claim":"Un anuncio promete 'desde $1' cuando casi todos los artículos cuestan $90.","source":"Gancho engañoso","correctLane":1,"explanation":"Usa un precio excepcional para atraer sin reflejar el costo real."},{"id":351,"world":8,"indexInWorld":1,"claim":"Tu banco oficial nunca te pedirá tu clave ni código SMS por mensaje.","source":"Aviso de ciberseguridad","correctLane":0,"explanation":"Regla real y verificada de seguridad bancaria."},{"id":352,"world":8,"indexInWorld":2,"claim":"Un correo de 'soporte-banco-seguro123.xyz' pide tu clave en 10 minutos o bloquean tu cuenta.","source":"Correo urgente","correctLane":2,"explanation":"Dominio falso + urgencia extrema + robo de clave = phishing clásico."},{"id":353,"world":8,"indexInWorld":3,"claim":"Un enlace acortado enviado por un desconocido promete ver quién visitó tu perfil.","source":"Mensaje directo","correctLane":1,"explanation":"Suele ocultar trampas de robo de cuentas o malware; no debe abrirse."},{"id":354,"world":8,"indexInWorld":4,"claim":"Activar la verificación en dos pasos protege mejor tus cuentas escolares.","source":"Guía de seguridad digital","correctLane":0,"explanation":"Capa extra real de protección frente a contraseñas filtradas."},{"id":355,"world":8,"indexInWorld":5,"claim":"¡FELICIDADES! Ganaste un teléfono último modelo sin haber participado en ningún sorteo.","source":"Ventana emergente","correctLane":2,"explanation":"Nadie regala premios reales de concursos en los que no participaste."},{"id":356,"world":8,"indexInWorld":6,"claim":"Una cadena de WhatsApp dice 'Reenvía a 15 contactos para que tu app siga siendo gratis'.","source":"Cadena viral","correctLane":1,"explanation":"Las apps oficiales no cobran ni se mantienen gratis por reenviar cadenas."},{"id":357,"world":8,"indexInWorld":7,"claim":"El sitio oficial del colegio usa HTTPS y el dominio exacto de la institución.","source":"Navegador web","correctLane":0,"explanation":"Verificar el dominio exacto reduce riesgos de suplantación."},{"id":358,"world":8,"indexInWorld":8,"claim":"Un perfil falso con foto de un famoso te pide tarjeta de regalo para enviarte dinero.","source":"Mensaje privado","correctLane":2,"explanation":"Estafa clásica de suplantación y adelanto de dinero."},{"id":359,"world":8,"indexInWorld":9,"claim":"Un amigo te envía un link raro en inglés sin saludar: '¿Eres tú en este video?'.","source":"Chat comprometido","correctLane":1,"explanation":"Indicio típico de cuenta hackeada enviando phishing automático."},{"id":360,"world":8,"indexInWorld":10,"claim":"Descargar aplicaciones únicamente desde tiendas oficiales reduce riesgos de malware.","source":"Consejo tecnológico","correctLane":0,"explanation":"Las tiendas oficiales aplican revisiones de seguridad previas."},{"id":361,"world":8,"indexInWorld":11,"claim":"Te piden pagar un 'impuesto de aduana' en tarjetas de videojuegos para recibir un regalo.","source":"Correo sospechoso","correctLane":2,"explanation":"Ninguna aduana cobra en tarjetas de regalo; es fraude."},{"id":362,"world":8,"indexInWorld":12,"claim":"Una página pide instalar un archivo .exe para poder leer un documento PDF escolar.","source":"Descarga dudosa","correctLane":1,"explanation":"Un PDF no requiere programas ejecutables para abrirse; posible virus."},{"id":363,"world":8,"indexInWorld":13,"claim":"Usar contraseñas largas y distintas para cada servicio mejora tu seguridad.","source":"Manual de privacidad","correctLane":0,"explanation":"Evita que una filtración comprometa todas tus cuentas."},{"id":364,"world":8,"indexInWorld":14,"claim":"Un SMS dice que tu paquete no se entregó y da un link 'paq-entrega-ya.ru'.","source":"SMS desconocido","correctLane":2,"explanation":"Smishing clásico que imita empresas de envíos con dominios extraños."},{"id":365,"world":8,"indexInWorld":15,"claim":"Un anuncio ofrece monedas infinitas gratis para un juego si pones tu usuario y contraseña.","source":"Web externa","correctLane":1,"explanation":"Busca robar tu cuenta de juego; nunca entregues tu clave fuera del juego."},{"id":366,"world":8,"indexInWorld":16,"claim":"Antes de compartir una noticia alarmante en el grupo familiar, conviene verificarla.","source":"Alfabetización digital","correctLane":0,"explanation":"Frenar antes de reenviar detiene las cadenas falsas."},{"id":367,"world":8,"indexInWorld":17,"claim":"Un supuesto premio exige que deposites dinero primero para 'verificar tu identidad'.","source":"Chat de premio","correctLane":2,"explanation":"Estafa de pago por adelantado: nunca pagues para cobrar un premio."},{"id":368,"world":8,"indexInWorld":18,"claim":"Una app de linterna pide permiso para leer tus contactos, micrófono y ubicación exacta.","source":"Permisos de app","correctLane":1,"explanation":"Solicita permisos excesivos sin relación con su función básica."},{"id":369,"world":8,"indexInWorld":19,"claim":"Cerrar sesión al usar computadoras compartidas de la biblioteca protege tu cuenta.","source":"Norma escolar","correctLane":0,"explanation":"Evita que el siguiente usuario acceda a tu correo o archivos."},{"id":370,"world":8,"indexInWorld":20,"claim":"Una falsa oferta laboral ofrece $500 diarios por dar 'me gusta' a videos si pagas inscripción.","source":"Anuncio en redes","correctLane":2,"explanation":"Fraude de tareas falsas que cobra inscripción y desaparece."},{"id":371,"world":8,"indexInWorld":21,"claim":"Recibes un correo con errores graves de ortografía supuestamente de una gran empresa.","source":"Bandeja de entrada","correctLane":1,"explanation":"Las faltas ortográficas y saludos genéricos son señales de alerta de phishing."},{"id":372,"world":8,"indexInWorld":22,"claim":"Revisar los permisos de tu cuenta permite quitar accesos a apps que ya no usas.","source":"Configuración de privacidad","correctLane":0,"explanation":"Buena práctica periódica de higiene digital."},{"id":373,"world":8,"indexInWorld":23,"claim":"Un desconocido ofrece duplicar tu dinero si le transfieres criptomonedas hoy.","source":"Mensaje de inversión","correctLane":2,"explanation":"Estafa clásica de duplicación imposible."},{"id":374,"world":8,"indexInWorld":24,"claim":"Un archivo comprimido llega de un remitente que no conoces con asunto 'URGENTE FACTURA'.","source":"Correo extraño","correctLane":1,"explanation":"Táctica habitual para distribuir troyanos y ransomware."},{"id":375,"world":8,"indexInWorld":25,"claim":"Preguntar a un adulto de confianza o docente ante mensajes raros ayuda a prevenir fraudes.","source":"Orientación escolar","correctLane":0,"explanation":"Consultar a tiempo evita caer en manipulaciones."},{"id":376,"world":8,"indexInWorld":26,"claim":"Te dicen que la policía virtual te multará si no pagas hoy con saldo telefónico.","source":"Llamada falsa","correctLane":2,"explanation":"Las autoridades reales jamás cobran multas por saldo o tarjetas."},{"id":377,"world":8,"indexInWorld":27,"claim":"Un código QR pegado encima de otro cartel en la calle lleva a una web sin nombre claro.","source":"Cartel callejero","correctLane":1,"explanation":"Puede ser 'quishing' (phishing por QR); conviene no ingresar datos allí."},{"id":378,"world":8,"indexInWorld":28,"claim":"Actualizar el navegador corrige fallos de seguridad conocidos.","source":"Soporte técnico","correctLane":0,"explanation":"Las actualizaciones cierran vulnerabilidades explotadas por atacantes."},{"id":379,"world":8,"indexInWorld":29,"claim":"Una tienda online recién creada vende consolas nuevas al 90 % de descuento solo por transferencia.","source":"Anuncio dudoso","correctLane":2,"explanation":"Precio irreal + método sin protección al comprador = estafa probable."},{"id":380,"world":8,"indexInWorld":30,"claim":"Una cadena afirma que 'hoy a las 12 bloquean WhatsApp si no mandas este corazón'.","source":"Grupo de chat","correctLane":1,"explanation":"Bulo viral repetitivo para generar tráfico y spam."},{"id":381,"world":8,"indexInWorld":31,"claim":"El antivirus escolar analiza memorias USB antes de abrir archivos en clase.","source":"Laboratorio de cómputo","correctLane":0,"explanation":"Medida preventiva real contra gusanos y malware."},{"id":382,"world":8,"indexInWorld":32,"claim":"Un falso soporte técnico llama diciendo que tu PC tiene virus y pide acceso remoto.","source":"Llamada no solicitada","correctLane":2,"explanation":"Estafa de soporte técnico para robar datos o pedir rescate."},{"id":383,"world":8,"indexInWorld":33,"claim":"Un formulario pide tu fecha de nacimiento, dirección exacta y foto del documento sin explicar uso.","source":"Encuesta viral","correctLane":1,"explanation":"Recolección excesiva de datos personales para posible robo de identidad."},{"id":384,"world":8,"indexInWorld":34,"claim":"No compartir contraseñas ni siquiera con amigos cercanos evita problemas futuros.","source":"Ciudadanía digital","correctLane":0,"explanation":"Las credenciales son personales e intransferibles."},{"id":385,"world":8,"indexInWorld":35,"claim":"Un sitio ofrece entradas agotadas de concierto gratis si completas 10 encuestas y das tu tarjeta.","source":"Enlace viral","correctLane":2,"explanation":"Trampa de suscripciones ocultas y robo de datos bancarios."},{"id":386,"world":8,"indexInWorld":36,"claim":"Una ventana dice '¡TU TELÉFONO ESTÁ INFECTADO CON 14 VIRUS! DESCARGA ESTA APP YA'.","source":"Anuncio web","correctLane":1,"explanation":"Táctica de miedo ('scareware') en anuncios maliciosos."},{"id":387,"world":8,"indexInWorld":37,"claim":"Confirmar por llamada real si un familiar realmente pidió dinero por chat evita estafas.","source":"Consejo de seguridad","correctLane":0,"explanation":"Verifica por otro canal antes de enviar dinero."},{"id":388,"world":8,"indexInWorld":38,"claim":"Un falso banco envía un enlace 'mi-bnc0-login.com' cambiando la 'o' por un cero.","source":"Enlace alterado","correctLane":2,"explanation":"Typosquatting: imita el nombre real con caracteres parecidos."},{"id":389,"world":8,"indexInWorld":39,"claim":"Una cadena dice que agregar un número a tus contactos te regala gigas de internet.","source":"Mensaje reenviado","correctLane":1,"explanation":"Solo busca recolectar contactos o difundir spam."},{"id":390,"world":8,"indexInWorld":40,"claim":"Usar redes Wi-Fi públicas sin abrir cuentas bancarias reduce exposición de datos.","source":"Guía de viaje","correctLane":0,"explanation":"Las redes abiertas pueden ser interceptadas fácilmente."},{"id":391,"world":8,"indexInWorld":41,"claim":"Un video promete dinero automático solo por instalar una extensión desconocida.","source":"Tutorial sospechoso","correctLane":2,"explanation":"Las extensiones maliciosas roban sesiones y contraseñas guardadas."},{"id":392,"world":8,"indexInWorld":42,"claim":"Recibes un correo diciendo que ganaste una beca en un país al que nunca postulaste.","source":"Correo extraño","correctLane":1,"explanation":"Señal clara de fraude para pedir datos o pagos de gestión."},{"id":393,"world":8,"indexInWorld":43,"claim":"Guardar copias de seguridad de tus tareas escolares protege contra pérdidas o virus.","source":"Práctica TIC","correctLane":0,"explanation":"El respaldo periódico evita perder trabajo importante."},{"id":394,"world":8,"indexInWorld":44,"claim":"Un mensaje dice 'Mira esta foto antes de que la borren' y pide tu clave de correo para verla.","source":"Enlace trampa","correctLane":2,"explanation":"Robo directo de credenciales mediante curiosidad."},{"id":395,"world":8,"indexInWorld":45,"claim":"Una app de calculadora pide acceso permanente a tu galería de fotos.","source":"Tienda de apps","correctLane":1,"explanation":"Permiso injustificado que compromete tu privacidad."},{"id":396,"world":8,"indexInWorld":46,"claim":"Reportar y bloquear cuentas que envían enlaces fraudulentos protege a otros estudiantes.","source":"Seguridad en redes","correctLane":0,"explanation":"Ayuda a que las plataformas desactiven cuentas maliciosas."},{"id":397,"world":8,"indexInWorld":47,"claim":"Un falso correo escolar pide cambiar tu contraseña en una web externa no oficial.","source":"Correo fraudulento","correctLane":2,"explanation":"Phishing dirigido a cuentas educativas."},{"id":398,"world":8,"indexInWorld":48,"claim":"Un sorteo legítimo de una librería publica sus bases legales y fecha en su web oficial.","source":"Concurso oficial","correctLane":0,"explanation":"Tiene reglas claras, entidad responsable y canal oficial."},{"id":399,"world":8,"indexInWorld":49,"claim":"Te llega un código de verificación SMS que tú no solicitaste y alguien te lo pide por chat.","source":"Mensaje sospechoso","correctLane":2,"explanation":"Están intentando entrar a tu cuenta; nunca compartas códigos OTP."},{"id":400,"world":8,"indexInWorld":50,"claim":"Una cadena promete saber la nota de tu examen si reenvías el texto a 5 grupos.","source":"Spam escolar","correctLane":1,"explanation":"Bulo sin conexión alguna con el sistema de calificaciones."},{"id":401,"world":9,"indexInWorld":1,"claim":"Una foto viral muestra personas con seis dedos en una mano y letras deformadas en carteles.","source":"Imagen viral","correctLane":1,"explanation":"Inconsistencias anatómicas y texto ilegible son señales típicas de generación por IA."},{"id":402,"world":9,"indexInWorld":2,"claim":"La foto de prensa tiene metadatos consistentes, múltiples ángulos y cobertura de agencias.","source":"Agencia noticiosa","correctLane":0,"explanation":"La corroboración por múltiples ángulos y fuentes respalda autenticidad."},{"id":403,"world":9,"indexInWorld":3,"claim":"Un video hace decir a un científico famoso que la Luna es hueca, con labios desincronizados.","source":"Video alterado","correctLane":2,"explanation":"Desincronización labial y afirmación absurda delatan un deepfake."},{"id":404,"world":9,"indexInWorld":4,"claim":"Un texto escolar cita tres libros con títulos y autores que no existen en ninguna biblioteca.","source":"Texto sin revisar","correctLane":1,"explanation":"Las 'alucinaciones' de modelos de IA suelen inventar referencias falsas."},{"id":405,"world":9,"indexInWorld":5,"claim":"El museo publicó escaneos de alta resolución del manuscrito original con ficha de archivo.","source":"Archivo digital oficial","correctLane":0,"explanation":"Documentación institucional verificable."},{"id":406,"world":9,"indexInWorld":6,"claim":"Una foto muestra a un presidente montando un dinosaurio en la plaza principal.","source":"Fotomontaje","correctLane":2,"explanation":"Escena imposible creada digitalmente; manipulación evidente."},{"id":407,"world":9,"indexInWorld":7,"claim":"La iluminación de una persona en la foto viene de la derecha, pero su sombra cae a la derecha.","source":"Análisis visual","correctLane":1,"explanation":"Error de iluminación y sombras frecuente en montajes o IA."},{"id":408,"world":9,"indexInWorld":8,"claim":"El observatorio publicó el video real del lanzamiento espacial transmitido en vivo por varios medios.","source":"Transmisión oficial","correctLane":0,"explanation":"Múltiples transmisiones independientes confirman el hecho."},{"id":409,"world":9,"indexInWorld":9,"claim":"Un audio clonado con voz de un director pide transferencias urgentes sin existir llamada real.","source":"Audio fraudulento","correctLane":2,"explanation":"Clonación de voz por IA usada para suplantación y estafa."},{"id":410,"world":9,"indexInWorld":10,"claim":"Una imagen hiperrealista de un gato gigante del tamaño de un edificio circula sin fotógrafo.","source":"Post de arte digital","correctLane":1,"explanation":"Posible creación de IA o arte digital presentado sin aclarar que no es real."},{"id":411,"world":9,"indexInWorld":11,"claim":"La revista científica exige declarar si se usaron herramientas de edición en imágenes.","source":"Norma editorial","correctLane":0,"explanation":"Política real de transparencia científica."},{"id":412,"world":9,"indexInWorld":12,"claim":"Una foto histórica de 1920 muestra un cartel moderno con código QR al fondo.","source":"Imagen manipulada","correctLane":2,"explanation":"Los códigos QR se inventaron en 1994; montaje anacrónico."},{"id":413,"world":9,"indexInWorld":13,"claim":"Un artículo tiene párrafos repetitivos y frases genéricas sin datos concretos ni autor.","source":"Blog automático","correctLane":1,"explanation":"Patrón común de contenido automatizado de baja calidad sin verificación."},{"id":414,"world":9,"indexInWorld":14,"claim":"El periodista verificó el lugar de la foto comparando edificios reales en mapas satelitales.","source":"Geolocalización","correctLane":0,"explanation":"Técnica real de verificación OSINT usada por verificadores."},{"id":415,"world":9,"indexInWorld":15,"claim":"Un video cambia el rostro de una actriz sobre el cuerpo de otra persona sin permiso.","source":"Deepfake","correctLane":2,"explanation":"Suplantación facial sintética no consensuada."},{"id":416,"world":9,"indexInWorld":16,"claim":"El fondo de la foto tiene barandas que desaparecen en el aire y ventanas asimétricas.","source":"Imagen dudosa","correctLane":1,"explanation":"Artefactos geométricos característicos de imágenes generadas por IA."},{"id":417,"world":9,"indexInWorld":17,"claim":"La universidad publicó la grabación completa sin cortes de la conferencia académica.","source":"Canal universitario","correctLane":0,"explanation":"Fuente primaria íntegra que evita recortes manipulados."},{"id":418,"world":9,"indexInWorld":18,"claim":"Una supuesta radiografía muestra una llave inglesa gigante perfecta y sin distorsión.","source":"Broma editada","correctLane":2,"explanation":"Edición digital usada como meme médico falso."},{"id":419,"world":9,"indexInWorld":19,"claim":"Una noticia cita un supuesto estudio de 'Harvard 2026' que no aparece en el portal de Harvard.","source":"Texto sospechoso","correctLane":1,"explanation":"Cita probablemente alucinada por IA o inventada; requiere búsqueda directa."},{"id":420,"world":9,"indexInWorld":20,"claim":"El fotógrafo ganador mostró el archivo RAW original sin editar ante el jurado.","source":"Concurso de fotografía","correctLane":0,"explanation":"El archivo crudo ayuda a comprobar la captura real de cámara."},{"id":421,"world":9,"indexInWorld":21,"claim":"Un video viral muestra tiburones nadando en el metro inundado usando un clip de película.","source":"Video reciclado","correctLane":2,"explanation":"Escena editada con CGI difundida como noticia real."},{"id":422,"world":9,"indexInWorld":22,"claim":"Los dientes y ojos en un retrato viral se ven borrosos o fundidos de forma extraña.","source":"Retrato sospechoso","correctLane":1,"explanation":"Detalles finos donde suelen fallar generadores de imagen."},{"id":423,"world":9,"indexInWorld":23,"claim":"La búsqueda inversa de imágenes confirma que la foto pertenece al archivo oficial de 2019.","source":"Verificación visual","correctLane":0,"explanation":"Herramienta clave para rastrear el origen real de una fotografía."},{"id":424,"world":9,"indexInWorld":24,"claim":"Se añade una explosión falsa con efectos especiales sobre un video real de tráfico.","source":"Video manipulado","correctLane":2,"explanation":"Alteración visual deliberada para simular un desastre."},{"id":425,"world":9,"indexInWorld":25,"claim":"Un ensayo generado automáticamente incluye fechas mezcladas y contradicciones entre párrafos.","source":"Texto sin editar","correctLane":1,"explanation":"Señal de generación automática sin revisión humana de hechos."},{"id":426,"world":9,"indexInWorld":26,"claim":"El equipo de verificación comparó la sombra del edificio con la hora solar del día.","source":"Análisis forense","correctLane":0,"explanation":"Cronolocalización real usada para confirmar cuándo se grabó algo."},{"id":427,"world":9,"indexInWorld":27,"claim":"Una imagen muestra un supuesto puente transparente imposible de sostener sin pilares ni cables.","source":"Render falso","correctLane":2,"explanation":"Renderizado o IA presentado falsamente como obra construida."},{"id":428,"world":9,"indexInWorld":28,"claim":"La voz de un tutorial suena totalmente plana, sin pausas naturales de respiración y pronuncia mal siglas.","source":"Audio sintético","correctLane":1,"explanation":"Posible locución por síntesis de voz (TTS) automatizada."},{"id":429,"world":9,"indexInWorld":29,"claim":"El archivo nacional digitalizó periódicos antiguos manteniendo sus páginas completas.","source":"Hemeroteca digital","correctLane":0,"explanation":"Fuente histórica auténtica y consultable."},{"id":430,"world":9,"indexInWorld":30,"claim":"Se borra digitalmente a una persona de una fotografía oficial para cambiar la historia.","source":"Censura visual","correctLane":2,"explanation":"Manipulación histórica deliberada de evidencia fotográfica."},{"id":431,"world":9,"indexInWorld":31,"claim":"Una imagen de supuesta especie marina nueva tiene simetría artificial perfecta como plástico.","source":"Foto viral","correctLane":1,"explanation":"Posible creación sintética que requiere confirmación de biólogos."},{"id":432,"world":9,"indexInWorld":32,"claim":"El canal educativo etiqueta claramente sus recreaciones 3D como 'Simulación digital'.","source":"Documental transparente","correctLane":0,"explanation":"Distinguir simulación de grabación real es una práctica ética."},{"id":433,"world":9,"indexInWorld":33,"claim":"Un meme pone subtítulos inventados en un idioma que el hablante del video no está diciendo.","source":"Video adulterado","correctLane":2,"explanation":"Traducción falsa deliberada para engañar al espectador."},{"id":434,"world":9,"indexInWorld":34,"claim":"Un texto afirma datos exactos de un evento ocurrido hace una hora sin citar ningún testigo ni medio.","source":"Post automático","correctLane":1,"explanation":"Posible texto sintético publicado sin reporteo real."},{"id":435,"world":9,"indexInWorld":35,"claim":"Los metadatos EXIF muestran el modelo de cámara y fecha coherentes con el reportaje.","source":"Revisión técnica","correctLane":0,"explanation":"Aunque pueden borrarse, cuando están íntegros ayudan a verificar."},{"id":436,"world":9,"indexInWorld":36,"claim":"Un cartel muestra un aviso escolar falso usando el logo recortado de la institución.","source":"Documento falsificado","correctLane":2,"explanation":"Uso fraudulento de identidad gráfica para difundir bulos."},{"id":437,"world":9,"indexInWorld":37,"claim":"El cabello del personaje se fusiona sin límite claro con las nubes del fondo.","source":"Ilustración sospechosa","correctLane":1,"explanation":"Fusión de bordes típica en generaciones por IA."},{"id":438,"world":9,"indexInWorld":38,"claim":"Tres periódicos independientes publicaron entrevistas presenciales con los ganadores.","source":"Cobertura verificada","correctLane":0,"explanation":"La coincidencia de fuentes independientes confirma el hecho."},{"id":439,"world":9,"indexInWorld":39,"claim":"Se acelera un video al doble de velocidad para hacer parecer agresiva una caminata normal.","source":"Video manipulado","correctLane":2,"explanation":"Alteración de velocidad para distorsionar la percepción del hecho."},{"id":440,"world":9,"indexInWorld":40,"claim":"Un resumen automático dice que Bolívar nació en 1950, contradiciendo la historia.","source":"Error de IA","correctLane":1,"explanation":"Alucinación cronológica evidente; nació en 1783."},{"id":441,"world":9,"indexInWorld":41,"claim":"El instituto de geografía publicó mapas satelitales comparativos antes y después de la lluvia.","source":"Informe oficial","correctLane":0,"explanation":"Evidencia visual verificada con fechas de captura."},{"id":442,"world":9,"indexInWorld":42,"claim":"Una supuesta foto nocturna del cielo muestra tres lunas llenas del mismo tamaño.","source":"Montaje espacial","correctLane":2,"explanation":"La Tierra solo tiene un satélite natural."},{"id":443,"world":9,"indexInWorld":43,"claim":"Un perfil usa una foto de retrato perfecta con fondo idéntico al de miles de cuentas bot.","source":"Perfil sospechoso","correctLane":1,"explanation":"Posible avatar generado por IA para cuentas falsas automatizadas."},{"id":444,"world":9,"indexInWorld":44,"claim":"El artículo científico incluye el enlace al conjunto de datos públicos analizados.","source":"Publicación verificable","correctLane":0,"explanation":"Permite auditar los resultados directamente."},{"id":445,"world":9,"indexInWorld":45,"claim":"Un video muestra un coche volando sobre autopistas sin cables ni sombras reales.","source":"Efecto CGI falso","correctLane":2,"explanation":"Edición digital presentada como noticia real."},{"id":446,"world":9,"indexInWorld":46,"claim":"Un texto afirma 'según estudios recientes' cuatro veces sin nombrar ni un solo estudio.","source":"Artículo dudoso","correctLane":1,"explanation":"Redacción genérica típica de relleno automático sin fuentes."},{"id":447,"world":9,"indexInWorld":47,"claim":"La agencia espacial aclaró que la imagen es una ilustración artística y no una foto real.","source":"Nota aclaratoria","correctLane":0,"explanation":"Etiquetado honesto que evita malentendidos."},{"id":448,"world":9,"indexInWorld":48,"claim":"Se cambia el color del cielo a rojo intenso en una foto para fingir un incendio cercano.","source":"Foto alterada","correctLane":2,"explanation":"Edición cromática engañosa para generar alarma."},{"id":449,"world":9,"indexInWorld":49,"claim":"Un texto dice que un libro se publicó en 2029 cuando estamos en 2026.","source":"Error temporal","correctLane":1,"explanation":"Inconsistencia lógica que delata falta de revisión humana."},{"id":450,"world":9,"indexInWorld":50,"claim":"El verificador encontró el video original de 2018 en YouTube con el contexto verdadero.","source":"Desmentido verificado","correctLane":0,"explanation":"Rastrear la primera aparición en red comprueba el contexto real."},{"id":451,"world":10,"indexInWorld":1,"claim":"Una web 'bbc-noticias-hoy.info' copia el logo de la BBC para publicar un bulo sin fecha.","source":"Dominio clonado","correctLane":2,"explanation":"Suplantación de dominio ('typosquatting') + falta de fecha + ausencia en el medio original."},{"id":452,"world":10,"indexInWorld":2,"claim":"Un informe cita datos del banco central, muestra la metodología y enlaza al PDF oficial.","source":"Reportaje verificado","correctLane":0,"explanation":"Combina fuente primaria, trazabilidad y transparencia metodológica."},{"id":453,"world":10,"indexInWorld":3,"claim":"Una nota mezcla una cifra real de 2018 con una foto de 2024 para criticar una ley de 2026.","source":"Análisis engañoso","correctLane":1,"explanation":"Combina piezas reales de años distintos para construir una conclusión falsa."},{"id":454,"world":10,"indexInWorld":4,"claim":"El Ministerio de Salud desmintió oficialmente el rumor de cierre de hospitales en su portal.","source":"Comunicado oficial","correctLane":0,"explanation":"Desmentido directo de la autoridad competente."},{"id":455,"world":10,"indexInWorld":5,"claim":"Un estudio pagado por una empresa de refrescos concluye sin datos públicos que el azúcar no engorda.","source":"Estudio sesgado","correctLane":1,"explanation":"Grave conflicto de interés y falta de transparencia en datos."},{"id":456,"world":10,"indexInWorld":6,"claim":"Un mensaje combina un logotipo real, audio clonado con IA y un link de phishing bancario.","source":"Ataque combinado","correctLane":2,"explanation":"Ingeniería social avanzada con múltiples capas falsas."},{"id":457,"world":10,"indexInWorld":7,"claim":"Tres universidades independientes replicaron el experimento obteniendo el mismo resultado.","source":"Consenso científico","correctLane":0,"explanation":"La replicación independiente es el estándar más alto de verificación."},{"id":458,"world":10,"indexInWorld":8,"claim":"Un titular dice 'Aumentan 100 % los casos' cuando pasaron de 1 caso a 2 casos en una ciudad.","source":"Porcentaje engañoso","correctLane":1,"explanation":"Matemáticamente cierto, pero usado sin la cifra absoluta para alarmar."},{"id":459,"world":10,"indexInWorld":9,"claim":"Una revista falsa cobra por publicar artículos inventados sin revisión por pares.","source":"Revista depredadora","correctLane":2,"explanation":"Simula autoridad científica sin control ni validez real."},{"id":460,"world":10,"indexInWorld":10,"claim":"El verificador contrastó el testimonio con registros de vuelo públicos y cámaras locales.","source":"Fact-check completo","correctLane":0,"explanation":"Triangulación de múltiples fuentes independientes."},{"id":461,"world":10,"indexInWorld":11,"claim":"Un gráfico compara precios en dólares sin ajustar por inflación de 40 años.","source":"Comparación sesgada","correctLane":1,"explanation":"Omitir la inflación distorsiona las comparaciones históricas de dinero."},{"id":462,"world":10,"indexInWorld":12,"claim":"Una cuenta bot automatizada difunde la misma noticia falsa en 500 grupos en un minuto.","source":"Campaña coordinada","correctLane":2,"explanation":"Comportamiento inorgánico coordinado para fabricar falsa tendencia."},{"id":463,"world":10,"indexInWorld":13,"claim":"El periodista consultó tanto al organismo oficial como a expertos críticos independientes.","source":"Cobertura rigurosa","correctLane":0,"explanation":"Contraste plural que permite evaluar todas las aristas."},{"id":464,"world":10,"indexInWorld":14,"claim":"Un político cita una encuesta favorable omitiendo que tenía un margen de error de ±15 %.","source":"Dato incompleto","correctLane":1,"explanation":"Un margen de error tan amplio vuelve casi inútil la ventaja anunciada."},{"id":465,"world":10,"indexInWorld":15,"claim":"Se falsifica un sello judicial sobre una captura editada para intimidar por WhatsApp.","source":"Documento apócrifo","correctLane":2,"explanation":"Falsificación grave de documento oficial."},{"id":466,"world":10,"indexInWorld":16,"claim":"La base de datos abierta permite descargar y auditar cada fila de los resultados escolares.","source":"Portal de datos abiertos","correctLane":0,"explanation":"Máxima verificabilidad al exponer datos primarios."},{"id":467,"world":10,"indexInWorld":17,"claim":"Una noticia sobre un descubrimiento médico en ratones se titula 'Ya existe cura humana'.","source":"Salto injustificado","correctLane":1,"explanation":"Exagera resultados preclínicos en animales como si fueran terapias humanas."},{"id":468,"world":10,"indexInWorld":18,"claim":"Un video usa inteligencia artificial para traducir falsamente un discurso diplomático.","source":"Desinformación sintética","correctLane":2,"explanation":"Manipulación lingüística deliberada para provocar conflictos."},{"id":469,"world":10,"indexInWorld":19,"claim":"El artículo aclara qué afirmaciones están confirmadas y cuáles siguen bajo investigación.","source":"Periodismo honesto","correctLane":0,"explanation":"Separa claramente hechos verificados de hipótesis abiertas."},{"id":470,"world":10,"indexInWorld":20,"claim":"Una gráfica omite los meses con malos resultados y solo muestra los 3 mejores meses.","source":"Selección interesada","correctLane":1,"explanation":"Cherry-picking temporal para proyectar un éxito artificial."},{"id":471,"world":10,"indexInWorld":21,"claim":"Un perfil falso finge ser periodista de guerra subiendo capturas de un videojuego.","source":"Falsa cobertura","correctLane":2,"explanation":"Uso de gráficos de videojuegos como supuesta evidencia bélica."},{"id":472,"world":10,"indexInWorld":22,"claim":"El diccionario científico actualiza una definición citando el congreso internacional reciente.","source":"Fuente académica","correctLane":0,"explanation":"Actualización basada en consenso especializado."},{"id":473,"world":10,"indexInWorld":23,"claim":"Un artículo atribuye toda una crisis económica a un solo evento ignorando 5 factores previos.","source":"Simplificación sesgada","correctLane":1,"explanation":"Reduce un fenómeno complejo por interés o sesgo de confirmación."},{"id":474,"world":10,"indexInWorld":24,"claim":"Una supuesta factura oficial tiene un código QR que dirige a una página de robo de claves.","source":"Fraude híbrido","correctLane":2,"explanation":"Combina documento falso con phishing por QR."},{"id":475,"world":10,"indexInWorld":25,"claim":"La biblioteca verifica autores, editorial y año antes de catalogar fuentes de investigación.","source":"Criterio bibliográfico","correctLane":0,"explanation":"Aplica control documental riguroso."},{"id":476,"world":10,"indexInWorld":26,"claim":"Un resumen viral usa una cifra real pero la aplica al país equivocado.","source":"Descontextualización","correctLane":1,"explanation":"Error o engaño geográfico usando un dato verdadero de otro lugar."},{"id":477,"world":10,"indexInWorld":27,"claim":"Un sitio web inventa citas de tres premios Nobel para vender suplementos milagrosos.","source":"Estafa comercial","correctLane":2,"explanation":"Falsificación de avales científicos para lucro."},{"id":478,"world":10,"indexInWorld":28,"claim":"El observatorio de verificación publicó paso a paso cómo detectó el montaje digital.","source":"Reporte de fact-checking","correctLane":0,"explanation":"Metodología abierta y replicable por cualquier lector."},{"id":479,"world":10,"indexInWorld":29,"claim":"Un titular usa signos de interrogación ('¿El agua causa amnesia?') sin ninguna prueba real.","source":"Titular insinuante","correctLane":1,"explanation":"Táctica para difundir dudas infundadas evitando afirmar directamente."},{"id":480,"world":10,"indexInWorld":30,"claim":"Una cadena mezcla un consejo médico real con una receta tóxica al final.","source":"Bulo híbrido","correctLane":2,"explanation":"Usa una verdad inicial para ganar confianza e introducir un dato peligroso."},{"id":481,"world":10,"indexInWorld":31,"claim":"El censo nacional explica cómo se entrenó a los encuestadores y qué porcentaje respondió.","source":"Documento censal","correctLane":0,"explanation":"Transparencia estadística esencial para confiar en las cifras."},{"id":482,"world":10,"indexInWorld":32,"claim":"Un reporte elogia una app educativa ocultando que los creadores son dueños del portal.","source":"Publicidad encubierta","correctLane":1,"explanation":"Falta de declaración de conflicto de interés."},{"id":483,"world":10,"indexInWorld":33,"claim":"Se fabrica una alerta sísmica falsa usando la voz grabada de un noticiero antiguo.","source":"Alarma falsa","correctLane":2,"explanation":"Reutilización engañosa de audio oficial para causar pánico."},{"id":484,"world":10,"indexInWorld":34,"claim":"Los datos de temperatura coinciden entre satélites, boyas oceánicas y estaciones terrestres.","source":"Evidencia convergente","correctLane":0,"explanation":"Múltiples instrumentos independientes confirman el mismo patrón."},{"id":485,"world":10,"indexInWorld":35,"claim":"Una nota compara el presupuesto total de un país grande con uno pequeño sin dividir por habitante.","source":"Comparación sesgada","correctLane":1,"explanation":"Comparar totales sin ajuste per cápita induce a conclusiones erróneas."},{"id":486,"world":10,"indexInWorld":36,"claim":"Un supuesto PDF de becas oficiales pide pagar matrícula anticipada por billetera anónima.","source":"Fraude educativo","correctLane":2,"explanation":"Las becas reales nunca piden transferencias personales previas."},{"id":487,"world":10,"indexInWorld":37,"claim":"El laboratorio publica tanto los experimentos exitosos como los que no dieron resultado.","source":"Ciencia transparente","correctLane":0,"explanation":"Evita el sesgo de publicación y fortalece el conocimiento."},{"id":488,"world":10,"indexInWorld":38,"claim":"Un influencer muestra ganancias falsas de apuestas sin mostrar las pérdidas acumuladas.","source":"Promoción engañosa","correctLane":1,"explanation":"Sesgo de supervivencia: oculta el riesgo real de pérdida."},{"id":489,"world":10,"indexInWorld":39,"claim":"Se crea un perfil falso con el nombre de un docente para pedir tareas o fotos privadas.","source":"Suplantación grave","correctLane":2,"explanation":"Violación de identidad y seguridad digital."},{"id":490,"world":10,"indexInWorld":40,"claim":"La guía escolar enseña a revisar quién financia, quién escribe, qué pruebas da y qué dicen otros.","source":"Método lateral","correctLane":0,"explanation":"La lectura lateral es la técnica más eficaz de verificación digital."},{"id":491,"world":10,"indexInWorld":41,"claim":"Un titular afirma 'Todos los jóvenes dejaron de leer' citando una encuesta de 12 personas.","source":"Generalización abusiva","correctLane":1,"explanation":"Muestra diminuta incapaz de representar a toda una población."},{"id":492,"world":10,"indexInWorld":42,"claim":"Una web promete desbloquear notas escolares en la plataforma oficial a cambio de tu clave.","source":"Phishing académico","correctLane":2,"explanation":"Estafa imposible diseñada para robar cuentas escolares."},{"id":493,"world":10,"indexInWorld":43,"claim":"El reporte distingue entre correlación estadística y relación causa-efecto.","source":"Rigor científico","correctLane":0,"explanation":"Principio fundamental para no malinterpretar datos."},{"id":494,"world":10,"indexInWorld":44,"claim":"Un video de debate corta las respuestas del oponente para que parezca que guardó silencio.","source":"Edición sesgada","correctLane":1,"explanation":"Manipulación del ritmo para fabricar una falsa victoria."},{"id":495,"world":10,"indexInWorld":45,"claim":"Se difunde una ley inventada con artículos falsos numerados para asustar a familias.","source":"Texto legal apócrifo","correctLane":2,"explanation":"Creación completa de normativa inexistente."},{"id":496,"world":10,"indexInWorld":46,"claim":"El portal gubernamental permite verificar la validez de certificados mediante código único.","source":"Verificación oficial","correctLane":0,"explanation":"Mecanismo criptográfico o registral de autenticación."},{"id":497,"world":10,"indexInWorld":47,"claim":"Una noticia destaca un solo caso raro como si ocurriera todos los días a todo el mundo.","source":"Sesgo de disponibilidad","correctLane":1,"explanation":"Exagera un riesgo poco frecuente aprovechando su impacto emocional."},{"id":498,"world":10,"indexInWorld":48,"claim":"Un sitio clona la URL de una enciclopedia cambiando una letra para instalar adware.","source":"Typosquatting","correctLane":2,"explanation":"Trampa técnica basada en errores de escritura en la dirección web."},{"id":499,"world":10,"indexInWorld":49,"claim":"El equipo estudiantil comprobó la noticia en tres fuentes independientes antes de exponerla.","source":"Buenas prácticas","correctLane":0,"explanation":"Triangulación responsable antes de difundir información."},{"id":500,"world":10,"indexInWorld":50,"claim":"Un cartel escolar usa datos reales de reciclaje pero cambia la unidad de gramos a toneladas.","source":"Alteración de escala","correctLane":1,"explanation":"Multiplica falsamente la magnitud real por un factor de un millón."}]};
+
+(function() {
+  const WORLDS = GAME_DATA.worlds;
+  const LEVELS = GAME_DATA.levels;
+
+  const canvas = document.getElementById('gameCanvas');
+  const ctx = canvas.getContext('2d');
+
+  // State
+  const state = {
+    currentLevelIdx: 0,
+    score: 0,
+    streak: 0,
+    lives: 3,
+    completed: {},
+    muted: false,
+    playing: false,
+    paused: true,
+    lane: 0,
+    targetLane: 0,
+    visualLane: 0,
+    jumpY: 0,
+    jumpVel: 0,
+    distance: 0,
+    levelLength: 1000,
+    obstacles: [],
+    coins: [],
+    particles: [],
+    lastTime: 0,
+    animId: null,
+    selectedMapWorld: 1,
+    audioCtx: null
+  };
+
+  // Safe storage load
+  try {
+    const saved = localStorage.getItem('verirun500_save');
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (typeof parsed.currentLevelIdx === 'number' && parsed.currentLevelIdx >= 0 && parsed.currentLevelIdx < 500) {
+        state.currentLevelIdx = parsed.currentLevelIdx;
+      }
+      if (typeof parsed.score === 'number') state.score = parsed.score;
+      if (parsed.completed && typeof parsed.completed === 'object') state.completed = parsed.completed;
+    }
+  } catch (e) {}
+
+  function saveProgress() {
+    try {
+      localStorage.setItem('verirun500_save', JSON.stringify({
+        currentLevelIdx: state.currentLevelIdx,
+        score: state.score,
+        completed: state.completed
+      }));
+    } catch (e) {}
+  }
+
+  // Web Audio Synth
+  function initAudio() {
+    if (!state.audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) state.audioCtx = new AC();
+    }
+    if (state.audioCtx && state.audioCtx.state === 'suspended') {
+      state.audioCtx.resume().catch(() => {});
+    }
+  }
+
+  function playTone(freq, dur, type, vol) {
+    if (state.muted) return;
+    initAudio();
+    if (!state.audioCtx) return;
+    try {
+      const osc = state.audioCtx.createOscillator();
+      const gain = state.audioCtx.createGain();
+      osc.type = type || 'sine';
+      osc.frequency.setValueAtTime(freq, state.audioCtx.currentTime);
+      gain.gain.setValueAtTime(vol || 0.08, state.audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, state.audioCtx.currentTime + dur);
+      osc.connect(gain);
+      gain.connect(state.audioCtx.destination);
+      osc.start();
+      osc.stop(state.audioCtx.currentTime + dur);
+    } catch (e) {}
+  }
+
+  function soundMove() { playTone(380, 0.07, 'triangle', 0.06); }
+  function soundJump() { playTone(520, 0.14, 'sine', 0.08); }
+  function soundCoin() { playTone(880, 0.1, 'sine', 0.07); }
+  function soundHit() { playTone(140, 0.22, 'sawtooth', 0.1); }
+  function soundWin() {
+    playTone(523, 0.1, 'triangle', 0.09);
+    setTimeout(() => playTone(659, 0.1, 'triangle', 0.09), 90);
+    setTimeout(() => playTone(784, 0.2, 'triangle', 0.1), 180);
+  }
+  function soundFail() {
+    playTone(260, 0.14, 'sawtooth', 0.08);
+    setTimeout(() => playTone(180, 0.24, 'sawtooth', 0.09), 130);
+  }
+
+  // Helpers
+  function currentLevel() { return LEVELS[state.currentLevelIdx]; }
+  function currentWorld() { return WORLDS[currentLevel().world - 1]; }
+
+  function updateHUD() {
+    const lvl = currentLevel();
+    const w = currentWorld();
+    document.getElementById('hudLevel').textContent = 'Nivel ' + lvl.id + '/500';
+    document.getElementById('hudScore').textContent = '⭐ ' + state.score;
+    document.getElementById('hudStreak').textContent = '🔥 ' + state.streak;
+    document.getElementById('hudLives').textContent = '❤️'.repeat(Math.max(0, state.lives)) + '🖤'.repeat(Math.max(0, 3 - state.lives));
+    document.getElementById('worldTag').textContent = w.name;
+    document.getElementById('sourceTag').textContent = 'Origen: ' + lvl.source;
+    document.getElementById('claimText').textContent = lvl.claim;
+    const pct = Math.min(100, Math.round((state.distance / state.levelLength) * 100));
+    document.getElementById('progressFill').style.width = pct + '%';
+    document.getElementById('progressLabel').textContent = 'Portal: ' + pct + '%';
+    renderLaneButtons();
+  }
+
+  function renderLaneButtons() {
+    const w = currentWorld();
+    const container = document.getElementById('laneButtons');
+    container.innerHTML = '';
+    for (let i = 0; i < w.lanes; i++) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'lane-btn' + (state.targetLane === i ? ' active' : '');
+      btn.style.background = state.targetLane === i ? w.laneColors[i] : 'rgba(26,36,68,0.95)';
+      btn.style.color = state.targetLane === i ? '#07101f' : '#f1f5f9';
+      btn.style.borderColor = w.laneColors[i];
+      btn.innerHTML = '<span>Carril ' + (i + 1) + '</span><span>' + w.laneLabels[i] + '</span>';
+      btn.addEventListener('click', () => selectLane(i));
+      container.appendChild(btn);
+    }
+  }
+
+  function selectLane(idx) {
+    const w = currentWorld();
+    if (idx < 0 || idx >= w.lanes) return;
+    if (state.targetLane !== idx) {
+      state.targetLane = idx;
+      soundMove();
+      renderLaneButtons();
+    }
+  }
+
+  function triggerJump() {
+    if (!state.playing || state.paused) return;
+    if (state.jumpY === 0) {
+      state.jumpVel = 13.5;
+      soundJump();
+    }
+  }
+
+  function setupLevel(idx) {
+    state.currentLevelIdx = idx;
+    const w = currentWorld();
+    const lvl = currentLevel();
+    state.lives = 3;
+    state.distance = 0;
+    state.levelLength = 950 + w.id * 45;
+    state.targetLane = w.lanes === 3 ? 1 : 0;
+    state.visualLane = state.targetLane;
+    state.jumpY = 0;
+    state.jumpVel = 0;
+    state.obstacles = [];
+    state.coins = [];
+    state.particles = [];
+
+    // Deterministic-yet-varied obstacles & coins per level
+    const numObs = w.obstacles;
+    for (let i = 0; i < numObs; i++) {
+      const zPos = 240 + i * ((state.levelLength - 340) / Math.max(1, numObs));
+      const obsLane = (lvl.id * 7 + i * 3) % w.lanes;
+      state.obstacles.push({ z: zPos, lane: obsLane, hit: false });
+      const coinLane = (obsLane + 1) % w.lanes;
+      state.coins.push({ z: zPos + 45, lane: coinLane, collected: false });
+    }
+
+    updateHUD();
+  }
+
+  function startLevel(idx) {
+    setupLevel(idx);
+    state.playing = true;
+    state.paused = false;
+    closeAllOverlays();
+    saveProgress();
+  }
+
+  function finishGate() {
+    state.playing = false;
+    state.paused = true;
+    const lvl = currentLevel();
+    const w = currentWorld();
+    const chosen = state.targetLane;
+    const ok = (chosen === lvl.correctLane);
+
+    const titleEl = document.getElementById('resTitle');
+    const badgeEl = document.getElementById('resBadge');
+    const sumEl = document.getElementById('resSummary');
+    const explEl = document.getElementById('resExplanation');
+    const retryBtn = document.getElementById('btnRetryLevel');
+    const nextBtn = document.getElementById('btnNextLevel');
+
+    if (ok) {
+      soundWin();
+      state.streak += 1;
+      const bonus = 100 + Math.min(state.streak * 10, 150);
+      state.score += bonus;
+      state.completed[lvl.id] = true;
+      saveProgress();
+      titleEl.textContent = '🎉 ¡Nivel ' + lvl.id + ' Superado!';
+      badgeEl.className = 'feedback-badge feedback-ok';
+      badgeEl.textContent = 'Clasificación correcta: ' + w.laneLabels[lvl.correctLane] + ' (+' + bonus + ' pts)';
+      sumEl.textContent = 'Clasificaste correctamente: "' + lvl.claim + '"';
+      explEl.innerHTML = '<strong>¿Por qué es importante?</strong> ' + lvl.explanation;
+      retryBtn.style.display = 'none';
+      nextBtn.style.display = 'inline-block';
+      nextBtn.textContent = lvl.id < 500 ? 'Siguiente Nivel (' + (lvl.id + 1) + ') →' : '🏆 ¡Juego Completado!';
+    } else {
+      soundFail();
+      state.streak = 0;
+      titleEl.textContent = '⚠️ ¡Portal Incorrecto!';
+      badgeEl.className = 'feedback-badge feedback-err';
+      badgeEl.textContent = 'Elegiste ' + w.laneLabels[chosen] + ' • Correcto: ' + w.laneLabels[lvl.correctLane];
+      sumEl.textContent = 'Dato analizado: "' + lvl.claim + '"';
+      explEl.innerHTML = '<strong>Explicación pedagógica:</strong> ' + lvl.explanation;
+      retryBtn.style.display = 'inline-block';
+      nextBtn.style.display = 'inline-block';
+      nextBtn.textContent = 'Saltar al Siguiente →';
+    }
+    updateHUD();
+    document.getElementById('resultOverlay').classList.add('open');
+  }
+
+  function closeAllOverlays() {
+    document.querySelectorAll('.overlay').forEach(el => el.classList.remove('open'));
+  }
+
+  // Canvas resize
+  function resizeCanvas() {
+    const rect = canvas.parentElement.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.max(300, Math.floor(rect.width * dpr));
+    canvas.height = Math.max(260, Math.floor(rect.height * dpr));
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  // Projection helpers for pseudo-3D Subway-style track
+  function project(laneFloat, zDist, width, height, numLanes) {
+    const horizonY = height * 0.24;
+    const bottomY = height * 0.94;
+    const t = Math.max(0, Math.min(1.2, 1 - zDist / 700));
+    const scale = 0.22 + t * 0.78;
+    const y = horizonY + (bottomY - horizonY) * Math.pow(t, 1.35);
+    const trackHalfW = (width * 0.42) * scale;
+    const centerOffset = (laneFloat - (numLanes - 1) / 2);
+    const laneStep = (trackHalfW * 2) / numLanes;
+    const x = width / 2 + centerOffset * laneStep;
+    return { x, y, scale, laneW: laneStep };
+  }
+
+  function drawScene(now) {
+    const width = canvas.clientWidth || 640;
+    const height = canvas.clientHeight || 360;
+    const w = currentWorld();
+    const numLanes = w.lanes;
+
+    // Sky / Cyber background
+    const bgGrad = ctx.createLinearGradient(0, 0, 0, height);
+    bgGrad.addColorStop(0, '#090f24');
+    bgGrad.addColorStop(0.26, '#172554');
+    bgGrad.addColorStop(1, '#050814');
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, width, height);
+
+    // Horizon glow
+    const horizonY = height * 0.24;
+    ctx.fillStyle = 'rgba(56, 189, 248, 0.12)';
+    ctx.fillRect(0, horizonY - 12, width, 24);
+
+    // Track trapezoid
+    const topHalf = width * 0.42 * 0.22;
+    const botHalf = width * 0.42;
+    ctx.beginPath();
+    ctx.moveTo(width / 2 - topHalf, horizonY);
+    ctx.lineTo(width / 2 + topHalf, horizonY);
+    ctx.lineTo(width / 2 + botHalf, height * 0.94);
+    ctx.lineTo(width / 2 - botHalf, height * 0.94);
+    ctx.closePath();
+    ctx.fillStyle = '#0f172a';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Lane dividers + animated dashes
+    for (let l = 1; l < numLanes; l++) {
+      const frac = l / numLanes - 0.5;
+      ctx.beginPath();
+      ctx.moveTo(width / 2 + frac * topHalf * 2, horizonY);
+      ctx.lineTo(width / 2 + frac * botHalf * 2, height * 0.94);
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+
+    // Moving track ties
+    const offset = (state.distance * 2.5) % 80;
+    for (let z = offset; z < 700; z += 80) {
+      const pL = project(-0.48, z, width, height, numLanes);
+      const pR = project(numLanes - 0.52, z, width, height, numLanes);
+      ctx.beginPath();
+      ctx.moveTo(pL.x, pL.y);
+      ctx.lineTo(pR.x, pR.y);
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.14)';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    }
+
+    // Veracity Gate at end of level
+    const gateDist = state.levelLength - state.distance;
+    if (gateDist < 700 && gateDist > -40) {
+      for (let i = 0; i < numLanes; i++) {
+        const p = project(i, Math.max(0, gateDist), width, height, numLanes);
+        const boxW = p.laneW * 0.86;
+        const boxH = 62 * p.scale;
+        ctx.fillStyle = w.laneColors[i];
+        ctx.globalAlpha = 0.85;
+        ctx.beginPath();
+        ctx.roundRect(p.x - boxW / 2, p.y - boxH, boxW, boxH, 8 * p.scale);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        if (p.scale > 0.35) {
+          ctx.fillStyle = '#07101f';
+          ctx.font = '800 ' + Math.max(9, Math.round(13 * p.scale)) + 'px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(w.laneLabels[i], p.x, p.y - boxH / 2);
+        }
+      }
+    }
+
+    // Coins
+    state.coins.forEach(c => {
+      if (c.collected) return;
+      const d = c.z - state.distance;
+      if (d > 0 && d < 680) {
+        const p = project(c.lane, d, width, height, numLanes);
+        const r = 13 * p.scale;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y - r - 6 * p.scale, r, 0, Math.PI * 2);
+        ctx.fillStyle = '#fbbf24';
+        ctx.fill();
+        ctx.strokeStyle = '#fef3c7';
+        ctx.lineWidth = 2 * p.scale;
+        ctx.stroke();
+      }
+    });
+
+    // Glitch Obstacles
+    state.obstacles.forEach(o => {
+      if (o.hit) return;
+      const d = o.z - state.distance;
+      if (d > 0 && d < 680) {
+        const p = project(o.lane, d, width, height, numLanes);
+        const bw = p.laneW * 0.65;
+        const bh = 28 * p.scale;
+        ctx.fillStyle = '#dc2626';
+        ctx.beginPath();
+        ctx.roundRect(p.x - bw / 2, p.y - bh, bw, bh, 5 * p.scale);
+        ctx.fill();
+        ctx.strokeStyle = '#fca5a5';
+        ctx.lineWidth = 2 * p.scale;
+        ctx.stroke();
+        if (p.scale > 0.4) {
+          ctx.fillStyle = '#fff';
+          ctx.font = '800 ' + Math.round(10 * p.scale) + 'px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('SPAM', p.x, p.y - bh / 2 + 3 * p.scale);
+        }
+      }
+    });
+
+    // Player Runner (Cyber-Detective)
+    const playerPos = project(state.visualLane, 40, width, height, numLanes);
+    const px = playerPos.x;
+    const py = playerPos.y - state.jumpY;
+    const stride = Math.sin(now * 0.018) * 7;
+
+    // Shadow
+    ctx.beginPath();
+    ctx.ellipse(playerPos.x, playerPos.y + 2, 18, 6, 0, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(0,0,0,0.45)';
+    ctx.fill();
+
+    // Hoverboard / Sneakers glow
+    ctx.fillStyle = '#38bdf8';
+    ctx.beginPath();
+    ctx.roundRect(px - 16, py - 8, 32, 8, 4);
+    ctx.fill();
+
+    // Legs
+    ctx.strokeStyle = '#e2e8f0';
+    ctx.lineWidth = 5;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(px - 5, py - 24);
+    ctx.lineTo(px - 7, py - 8 + stride * 0.4);
+    ctx.moveTo(px + 5, py - 24);
+    ctx.lineTo(px + 7, py - 8 - stride * 0.4);
+    ctx.stroke();
+
+    // Jacket / Torso
+    ctx.fillStyle = '#6366f1';
+    ctx.beginPath();
+    ctx.roundRect(px - 13, py - 48, 26, 26, 7);
+    ctx.fill();
+
+    // Head + Visor
+    ctx.beginPath();
+    ctx.arc(px, py - 58, 11, 0, Math.PI * 2);
+    ctx.fillStyle = '#fde68a';
+    ctx.fill();
+    ctx.fillStyle = '#0ea5e9';
+    ctx.fillRect(px - 8, py - 61, 16, 5);
+
+    // Particles
+    for (let i = state.particles.length - 1; i >= 0; i--) {
+      const pt = state.particles[i];
+      pt.x += pt.vx;
+      pt.y += pt.vy;
+      pt.life -= 0.04;
+      if (pt.life <= 0) {
+        state.particles.splice(i, 1);
+      } else {
+        ctx.globalAlpha = pt.life;
+        ctx.fillStyle = pt.color;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, 4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+    }
+  }
+
+  function spawnParticles(x, y, color) {
+    for (let i = 0; i < 10; i++) {
+      state.particles.push({
+        x, y,
+        vx: (Math.random() - 0.5) * 5,
+        vy: (Math.random() - 0.5) * 5,
+        color,
+        life: 1
+      });
+    }
+  }
+
+  function gameLoop(now) {
+    if (!state.lastTime) state.lastTime = now;
+    const dt = Math.min(0.05, (now - state.lastTime) / 1000);
+    state.lastTime = now;
+
+    if (state.playing && !state.paused) {
+      const w = currentWorld();
+      const speedPx = w.speed * 42;
+      state.distance += speedPx * dt;
+
+      // Smooth lane interpolation
+      state.visualLane += (state.targetLane - state.visualLane) * Math.min(1, dt * 14);
+
+      // Jump physics
+      if (state.jumpY > 0 || state.jumpVel !== 0) {
+        state.jumpY += state.jumpVel;
+        state.jumpVel -= 0.72;
+        if (state.jumpY <= 0) {
+          state.jumpY = 0;
+          state.jumpVel = 0;
+        }
+      }
+
+      const width = canvas.clientWidth || 640;
+      const height = canvas.clientHeight || 360;
+
+      // Check coins
+      state.coins.forEach(c => {
+        if (!c.collected && Math.abs(c.z - state.distance - 40) < 26 && Math.round(state.visualLane) === c.lane) {
+          c.collected = true;
+          state.score += 15;
+          soundCoin();
+          const p = project(state.visualLane, 40, width, height, w.lanes);
+          spawnParticles(p.x, p.y - 25, '#fbbf24');
+          updateHUD();
+        }
+      });
+
+      // Check obstacles
+      state.obstacles.forEach(o => {
+        if (!o.hit && Math.abs(o.z - state.distance - 40) < 22 && Math.round(state.visualLane) === o.lane && state.jumpY < 24) {
+          o.hit = true;
+          state.lives = Math.max(1, state.lives - 1);
+          soundHit();
+          const p = project(state.visualLane, 40, width, height, w.lanes);
+          spawnParticles(p.x, p.y - 20, '#ef4444');
+          updateHUD();
+        }
+      });
+
+      // Progress bar update
+      const pct = Math.min(100, Math.round((state.distance / state.levelLength) * 100));
+      document.getElementById('progressFill').style.width = pct + '%';
+      document.getElementById('progressLabel').textContent = 'Portal: ' + pct + '%';
+
+      if (state.distance >= state.levelLength - 40) {
+        finishGate();
+      }
+    }
+
+    drawScene(now);
+    state.animId = requestAnimationFrame(gameLoop);
+  }
+
+  // Map UI
+  function renderMap() {
+    const doneCount = Object.keys(state.completed).length;
+    document.getElementById('mapCompletedCount').textContent = doneCount + ' / 500';
+    const tabs = document.getElementById('worldTabs');
+    tabs.innerHTML = '';
+    WORLDS.forEach(w => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'world-tab' + (state.selectedMapWorld === w.id ? ' selected' : '');
+      btn.innerHTML = '<strong>Mundo ' + w.id + '</strong><br><span style="color:var(--muted)">Niv. ' + ((w.id - 1) * 50 + 1) + '–' + (w.id * 50) + '</span>';
+      btn.addEventListener('click', () => {
+        state.selectedMapWorld = w.id;
+        renderMap();
+      });
+      tabs.appendChild(btn);
+    });
+
+    const activeW = WORLDS[state.selectedMapWorld - 1];
+    document.getElementById('worldDescBox').innerHTML = '<strong>' + activeW.name + '</strong> — ' + activeW.subtitle + '<br><span style="color:#94a3b8">' + activeW.tip + '</span>';
+
+    const grid = document.getElementById('levelsGrid');
+    grid.innerHTML = '';
+    const startIdx = (activeW.id - 1) * 50;
+    for (let i = 0; i < 50; i++) {
+      const idx = startIdx + i;
+      const lvl = LEVELS[idx];
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'lvl-btn' + (state.completed[lvl.id] ? ' done' : '') + (state.currentLevelIdx === idx ? ' current' : '');
+      btn.textContent = lvl.id;
+      btn.addEventListener('click', () => startLevel(idx));
+      grid.appendChild(btn);
+    }
+  }
+
+  // Event bindings
+  document.getElementById('btnPlayStart').addEventListener('click', () => {
+    initAudio();
+    startLevel(state.currentLevelIdx);
+  });
+  document.getElementById('btnStartGuide').addEventListener('click', () => {
+    closeAllOverlays();
+    document.getElementById('guideOverlay').classList.add('open');
+  });
+  document.getElementById('btnGuide').addEventListener('click', () => {
+    state.paused = true;
+    closeAllOverlays();
+    document.getElementById('guideOverlay').classList.add('open');
+  });
+  document.getElementById('btnCloseGuide').addEventListener('click', () => {
+    closeAllOverlays();
+    if (state.playing) state.paused = false;
+  });
+  document.getElementById('btnCloseGuide2').addEventListener('click', () => {
+    closeAllOverlays();
+    if (!state.playing) startLevel(state.currentLevelIdx);
+    else state.paused = false;
+  });
+  document.getElementById('btnMap').addEventListener('click', () => {
+    state.paused = true;
+    state.selectedMapWorld = currentWorld().id;
+    renderMap();
+    closeAllOverlays();
+    document.getElementById('mapOverlay').classList.add('open');
+  });
+  document.getElementById('btnCloseMap').addEventListener('click', () => {
+    closeAllOverlays();
+    if (state.playing) state.paused = false;
+  });
+  document.getElementById('btnMute').addEventListener('click', () => {
+    state.muted = !state.muted;
+    document.getElementById('btnMute').textContent = state.muted ? '🔇' : '🔊';
+  });
+  document.getElementById('btnJump').addEventListener('click', triggerJump);
+  document.getElementById('btnDash').addEventListener('click', () => {
+    if (state.playing && !state.paused) {
+      state.distance = state.levelLength - 40;
+      finishGate();
+    }
+  });
+  document.getElementById('btnRetryLevel').addEventListener('click', () => startLevel(state.currentLevelIdx));
+  document.getElementById('btnNextLevel').addEventListener('click', () => {
+    const nextIdx = state.currentLevelIdx + 1 < 500 ? state.currentLevelIdx + 1 : 0;
+    startLevel(nextIdx);
+  });
+
+  // Keyboard controls
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
+      selectLane(state.targetLane - 1);
+    } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
+      selectLane(state.targetLane + 1);
+    } else if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W' || e.key === ' ') {
+      if (state.playing && !state.paused) {
+        e.preventDefault();
+        triggerJump();
+      }
+    } else if (e.key === 'Enter') {
+      if (document.getElementById('resultOverlay').classList.contains('open')) {
+        document.getElementById('btnNextLevel').click();
+      } else if (state.playing && !state.paused) {
+        state.distance = state.levelLength - 40;
+        finishGate();
+      }
+    }
+  });
+
+  // Touch swipe on canvas
+  let touchStartX = null;
+  let touchStartY = null;
+  canvas.addEventListener('touchstart', (e) => {
+    if (e.touches[0]) {
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+    }
+  }, { passive: true });
+  canvas.addEventListener('touchend', (e) => {
+    if (touchStartX === null || !e.changedTouches[0]) return;
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    const dy = e.changedTouches[0].clientY - touchStartY;
+    if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 25) {
+      selectLane(state.targetLane + (dx > 0 ? 1 : -1));
+    } else if (dy < -30) {
+      triggerJump();
+    }
+    touchStartX = null;
+    touchStartY = null;
+  }, { passive: true });
+
+  window.addEventListener('resize', resizeCanvas);
+  window.onload = function() {
+    resizeCanvas();
+    setupLevel(state.currentLevelIdx);
+    document.getElementById('btnPlayStart').textContent = '🚀 ¡Jugar Nivel ' + (state.currentLevelIdx + 1) + '!';
+    if (state.animId) cancelAnimationFrame(state.animId);
+    state.animId = requestAnimationFrame(gameLoop);
+  };
+})();
+</script>
+</body>
+</html>
